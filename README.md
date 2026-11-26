@@ -1,6 +1,6 @@
 # grist-widget-template
 
-Base template to build a Grist widget with `grist-widget-sdk`.
+A Grist custom widget, built with `grist-widget-sdk`.
 
 <!-- install-url:start -->
 **Install URL**, to paste into a Grist custom widget's URL field: <https://arthurblanchon.github.io/grist-widget-template/latest/>
@@ -21,57 +21,9 @@ The widget lives in `src/app/`: `App.tsx`, and any components, hooks, helpers or
 
 Run `pnpm test`. `src/app/App.smoke.test.tsx` is the smoke test, one `smokeTestWidget(entry)` call that checks the widget renders inside an emulated Grist with every declared column mapped, and that CI runs on every pull request; see `src/app/App.test.tsx` for the pattern: `renderWithGrist(<App />, { widget, rows })` from `grist-widget-sdk/emulator/testing` runs the widget against its declared columns, mapped, with typed rows, no browser or real Grist doc needed. Full guide: [Testing](https://gristwidgets.com/docs/emulator/testing).
 
-To see the widget in a real Grist on your machine, run `pnpm demo` (it needs Docker). It starts the dev server and a Grist from a pinned Docker image, creates a document from the widget's declaration (a typed column per declared column, sample rows, every column mapped, the access the widget asks for), and prints the URL that opens it: no account, nothing leaves your machine, and edits reload in place. Ctrl-C stops both, and each run starts from a fresh document. It is real Grist, not an emulation, so it shows what `pnpm test` can't; the `dev` branch's `/dev/` preview remains the check in your own documents. `pnpm demo --port 9090` moves Grist off port 8484.
+To see the widget in a real Grist on your machine, run `pnpm demo` (it needs Docker). It starts the dev server and a Grist from a pinned Docker image, creates a document from the widget's demo data (`src/app/demo.ts`, a `GristWidgetDemo`: your tables and rows) or, without one, from its declaration (a typed column per declared column, sample rows), every column mapped, the access the widget asks for, and prints the URL that opens it: no account, nothing leaves your machine, and edits reload in place. Ctrl-C stops both, and each run starts from a fresh document. It is real Grist, not an emulation, so it shows what `pnpm test` can't; the `dev` branch's `/dev/` preview remains the check in your own documents. `pnpm demo --port 9090` moves Grist off port 8484.
 
 The template ships `public/demo/`, a demo page for its own widget; `pnpm demo --save` rewrites it for yours (do it once your columns differ): the same document as `pnpm demo`, opened by Grist running in the browser from static files. Commit it, and every deployed channel serves it next to the widget (`…/latest/demo/`): a link anyone can open, with no server and nothing saved. To change its data, open `public/demo/demo.grist` in any Grist, edit it, and download it back over the file.
-
-**Monorepo dev:** this template resolves `grist-widget-sdk` from `packages/core/dist` (like the other widgets), not from SDK source. After changing the SDK, run `pnpm prebuild` or `pnpm --filter grist-widget-sdk build` before `pnpm dev`.
-
-## How this template is distributed
-
-This is the **source** template. It is consumed two ways:
-
-- **In the SDK monorepo (development):** it's a workspace member and depends on
-  the SDK via `"grist-widget-sdk": "workspace:^"`, resolved from
-  `packages/core/dist`. Run `pnpm --filter grist-widget-sdk build` after
-  changing the SDK, then `pnpm dev` here.
-- **Externally (your own repo):** the `create-grist-widget` CLI
-  (`npm create grist-widget my-widget`) copies this template and rewrites the
-  dependency to the published npm range (`^0.x`), so nothing points back at
-  this repo. See [Quickstart](https://gristwidgets.com/docs/quickstart).
-
-`pnpm-workspace.yaml` here only pre-approves esbuild's build script so a
-standalone `pnpm install` (pnpm 11) exits cleanly; inside the monorepo it's
-ignored (the root workspace governs).
-
-A scaffold's first commit includes `pnpm-lock.yaml`: the CLI installs with
-pnpm, even under `npm create`, unless it was run with `--no-install` or
-without pnpm installed. Versions are pinned with their integrity hashes, CI
-installs exactly that, and Dependabot updates it. A `package-lock.json` isn't
-used: the workflows install with pnpm. pnpm 11 won't install a version
-published less than 24 hours ago. So a widget scaffolded on the day of a
-release also gets `minimumReleaseAgeExclude` entries in `pnpm-workspace.yaml`,
-written by pnpm itself, for the `grist-widget-sdk` and `create-grist-widget`
-versions it was made with, and nothing else. Keep them: without them, every
-install (yours and CI's) rejects the lockfile until the version is a day old.
-After that the entries are harmless.
-
-### Live preview
-
-This template has no live-preview deploy of its own inside this monorepo —
-that used to exist (a `/template/` showcase on this repo's own GitHub
-Pages) but has been retired. The only live preview of this template's
-current source is external: `template-canary.yml` scaffolds it via the
-*published* `create-grist-widget` package and pushes to the `dev` branch
-(pre-release preview) and directly to `main` (stable `@latest`, promotion is
-automatic) of
-[`grist-widget-template`](https://github.com/ArthurBlanchon/grist-widget-template)
-after every release — see https://github.com/ArthurBlanchon/grist-widget-sdk/blob/main/docs/operations/releasing.md for the full
-mechanism. There is no live preview of *unreleased* changes to this
-template; to try one locally, scaffold from your working tree with
-`pnpm --filter create-grist-widget build` (embeds this template verbatim —
-see `scripts/build-template.mjs`) and run the packed CLI against a scratch
-directory, same as `scripts/smoke/create-widget.sh` does.
 
 ## Deployment
 

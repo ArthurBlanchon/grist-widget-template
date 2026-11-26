@@ -35,8 +35,12 @@ re-exports it. A widget made before `defineGristWidget` exports `GRIST_OPTIONS` 
 `src/main.tsx` is one call, `mountGristWidget(entry, { dev })` from `grist-widget-sdk/app`,
 with `entry` the module `src/app/App.tsx`: inside Grist it renders the widget in
 `GristWidgetProvider` and `GristBoundary`, with the SDK's alerts and Grist's light/dark
-theme. To replace the alerts or the pages shown outside Grist, export `Alerts`,
-`LocalDevPage` or `ReleasePage` from `src/app/App.tsx`; a provider goes inside `App`. Never
+theme. A widget with settings exports `Settings` (only the fields, which write its options)
+from `src/app/App.tsx`: Grist's "Open configuration" then opens the SDK's Settings view,
+which `w.openConfiguration()` opens from the widget's own button
+(<https://gristwidgets.com/docs/sdk/guide/widget-options>). To replace the alerts or the
+pages shown outside Grist, export `Alerts`, `LocalDevPage` or `ReleasePage` from
+`src/app/App.tsx`; a provider goes inside `App`. Never
 edit `src/main.tsx`: `upgrade` refuses to run over a changed one. Access level, column
 mapping, and rendering all live in `src/app/App.tsx`: that's the file to edit.
 
@@ -93,6 +97,22 @@ mapping, and rendering all live in `src/app/App.tsx`: that's the file to edit.
    `pnpm test`. It rewrites the template's files (listed above) and, in the widget's code, the
    `grist-widget-sdk` names a release removed, and says what it changed and what is left
    to change by hand.
+
+## Patterns to start from
+
+The template is the one starting point. For a pattern close to the widget you need, read a
+catalog widget built with the same SDK, its `SPEC.md` (the acceptance criteria), its code
+and its tests, and adapt what fits into `src/app/`:
+<https://github.com/ArthurBlanchon/grist-widget-sdk/tree/main/widgets> (live, each with a
+demo: <https://gristwidgets.com/widgets/>). For example: drag and drop between columns
+(`kanban-board`), a form that writes a record (`record-editor`), many rows at once
+(`bulk-editor`), attachments (`attachment-viewer`, `file-uploader`), a map (`map`), a
+chart (`chart-builder`). Copy code, never a dependency on `widgets/_shared/`: it exists only
+in that repository. `main` builds against the SDK in development: before copying a
+`grist-widget-sdk` name, check that this widget's version exports it
+(`node_modules/grist-widget-sdk/dist/`), or read the catalog at the tag
+`grist-widget-sdk@<that version>`. A missing name means upgrading the SDK, never importing
+from `grist-widget-sdk/src/`.
 
 ## Commands
 

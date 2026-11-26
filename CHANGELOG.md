@@ -1,1 +1,1 @@
-# grist-widget-template-vite
+# grist-widget-template
