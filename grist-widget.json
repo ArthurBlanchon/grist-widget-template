@@ -1,7 +1,7 @@
 {
   "name": "Grist Widget Template",
   "widgetId": "@arthurblanchon/grist-widget-template",
-  "url": "https://arthurblanchon.github.io/grist-widget-template/v0.8.0/",
+  "url": "https://arthurblanchon.github.io/grist-widget-template/v0.9.0/",
   "published": true,
   "accessLevel": "full",
   "columns": [
@@ -22,15 +22,15 @@
       "url": "https://github.com/ArthurBlanchon"
     }
   ],
-  "lastUpdatedAt": "2026-11-26T21:01:09.638Z",
+  "lastUpdatedAt": "2026-12-03T17:44:22.857Z",
   "gristWidgetSdk": {
     "schema": 1,
     "channel": "release",
-    "version": "0.8.0",
+    "version": "0.9.0",
     "repository": "https://github.com/ArthurBlanchon/grist-widget-template",
     "license": "MIT",
-    "sdk": "0.8.0",
-    "createGristWidget": "0.8.0",
-    "demo": "https://arthurblanchon.github.io/grist-widget-template/v0.8.0/demo/"
+    "sdk": "0.9.0",
+    "createGristWidget": "0.9.0",
+    "demo": "https://arthurblanchon.github.io/grist-widget-template/v0.9.0/demo/"
   }
 }
