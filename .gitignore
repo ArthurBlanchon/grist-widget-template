@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
+# create-grist-widget check's screenshots
+grist-check-output
 
 # Editor directories and files
 .vscode/*

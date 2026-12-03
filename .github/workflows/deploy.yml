@@ -111,22 +111,22 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Clone gh-pages into ./site (read-only, to plan against)
+      # Outside the widget's folder: the build would read it there (Tailwind
+      # takes class names from every file git doesn't ignore), so a release
+      # would carry classes from whatever gh-pages holds.
+      - name: Clone gh-pages beside the widget (read-only, to plan against)
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
+          site="$RUNNER_TEMP/site"
+          echo "SITE=$site" >> "$GITHUB_ENV"
           git clone --depth 1 --branch gh-pages \
-            "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" site \
+            "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "$site" \
             || {
-              echo "gh-pages branch not found; creating an orphan."
-              git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" site
-              git -C site checkout --orphan gh-pages
-              git -C site rm -rf . >/dev/null 2>&1 || true
-              touch site/.nojekyll
+              echo "gh-pages branch not found; planning against an empty site."
+              mkdir -p "$site"
             }
-          git -C site config user.name  "github-actions[bot]"
-          git -C site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Resolve deploy plan
         id: plan
@@ -136,7 +136,7 @@ jobs:
           FORCE: ${{ github.event.inputs.force == 'true' && '--force' || '' }}
         run: |
           PLAN=$(node_modules/.bin/grist-widget-deploy plan \
-            --site site --repo "$REPO_NAME" \
+            --site "$SITE" --repo "$REPO_NAME" \
             --event "$EVENT_NAME" \
             --ref "$REF" \
             $FORCE)
@@ -279,6 +279,33 @@ jobs:
           ARGS=""
           if [ "$FIRST_RELEASE" = "true" ]; then ARGS="--first-release"; fi
           node_modules/.bin/grist-widget-deploy check-protection $ARGS
+
+  # The release as people get it, once Pages serves it: v<version>/ and the
+  # files its page references answer, and latest/ serves the same build
+  # (create-grist-widget verify-release, ADR 0026). Read-only. Not on a
+  # repository's first release, when Pages may not be turned on yet.
+  verify:
+    needs: [build, publish]
+    if: needs.build.outputs.context == 'release' && needs.build.outputs.skip != 'true' && needs.build.outputs.firstRelease != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      OWNER_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install the CLI
+        run: pnpm install --ignore-scripts
+      - name: v${{ needs.build.outputs.version }} served, and latest/ on the same build
+        run: node_modules/.bin/create-grist-widget verify-release --pages "$OWNER_REPO" --version "$VERSION" --wait 300
 
   cleanup:
     # When the `dev` branch is deleted, remove /dev/ so the dev URL retires
