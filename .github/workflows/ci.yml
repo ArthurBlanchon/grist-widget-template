@@ -3,9 +3,27 @@ name: CI
 # Lints, tests and builds every pull request (yours and Dependabot's) before
 # it reaches dev or main. deploy.yml only runs after a push, and only builds:
 # without this workflow a pull request shows no checks at all.
+#
+# A pull request into main is a release (deploy.yml publishes on the push to
+# main), so it also runs `release` (ADR 0026):
+#   - create-grist-widget release-check: a build that differs from the
+#     published v<version>/ needs a new version, and a new version's commit
+#     comes last. Without it, the merge would publish nothing, or publish
+#     commits without their changelog line, with every check green;
+#   - and in a job of its own, `grist`, create-grist-widget check: the widget
+#     in a real Grist (Docker), compared with its last release, pixel by
+#     pixel. The comparison is reported in the job's summary, never failed
+#     on. Add --axe, --strict-console or --standard there for the catalog's
+#     criteria. It isn't a required status: a slow Docker pull doesn't hold
+#     a release.
 
 on:
   pull_request:
+    # edited: a pull request retargeted at main must run release, or the
+    # run skipped while it targeted dev would count for the required check.
+    # Every edit runs everything again, a title's too: a run with its jobs
+    # skipped would count as passing for a required check.
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -34,3 +52,120 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+
+  release:
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    env:
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BASE_REF: ${{ github.base_ref }}
+      REPO_NAME: ${{ github.event.repository.name }}
+    # The widget in widget/, gh-pages beside it in site/: never inside the
+    # widget, where the build would read it (Tailwind takes class names from
+    # every file git doesn't ignore).
+    defaults:
+      run:
+        working-directory: widget
+    steps:
+      # The pull request's own head, with its history: release-check reads
+      # which commit set the version.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: widget
+          fetch-depth: 0
+          persist-credentials: false
+      # A repository with no release yet has no gh-pages branch: then there
+      # is nothing to compare with. Any other failure fails the job.
+      - name: Is anything published (gh-pages)?
+        id: pages
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh api "repos/$REPO/branches/gh-pages" --silent 2>err.txt; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif grep -q "HTTP 404" err.txt; then
+            echo "No gh-pages branch: nothing published yet."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            cat err.txt
+            exit 1
+          fi
+      - name: The published releases, read-only
+        if: steps.pages.outputs.exists == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: site
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: widget/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: pnpm install
+      - name: Merging releases what changed
+        run: pnpm exec create-grist-widget release-check --site ../site --repo "$REPO_NAME" --head "$HEAD_SHA" --base-ref "origin/$BASE_REF"
+
+  grist:
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: widget
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: widget
+          persist-credentials: false
+      # The last release to compare with, when there is one: beside the widget, never in it.
+      - name: Is anything published (gh-pages)?
+        id: pages
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh api "repos/$REPO/branches/gh-pages" --silent 2>err.txt; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif grep -q "HTTP 404" err.txt; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            cat err.txt
+            exit 1
+          fi
+      - name: The published releases, read-only
+        if: steps.pages.outputs.exists == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: site
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: widget/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: pnpm install
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: In a real Grist, compared with the last release
+        run: |
+          baseline=()
+          if [ -d ../site ]; then baseline=(--baseline ../site); fi
+          pnpm exec create-grist-widget check "${baseline[@]}"
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: grist-check
+          path: widget/grist-check-output
+          if-no-files-found: ignore
+          retention-days: 14

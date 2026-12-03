@@ -1,8 +1,15 @@
 version: 2
 
-# Weekly update PRs for this widget's npm dependencies (grist-widget-sdk
-# included) and for the GitHub Actions its workflows use. Each PR runs
-# .github/workflows/ci.yml (lint, test, build) before you merge it.
+# Weekly update PRs for this widget's npm dependencies and for the GitHub
+# Actions its workflows use. Each PR runs .github/workflows/ci.yml (lint,
+# test, build) before you merge it.
+#
+# Not grist-widget-sdk and create-grist-widget: their update takes
+# `create-grist-widget upgrade` too, so it is one command, `pnpm exec
+# create-grist-widget update`, which opens one pull request with both. The
+# daily .github/workflows/sdk-update.yml says when one is out (ADR 0026).
+# The ignore below also stops Dependabot's security updates for them; its
+# security alerts still come.
 #
 # Updates land on `dev`, the same loop as your own changes: merging one
 # redeploys the live preview at /dev/ inside Grist; release it with
@@ -21,13 +28,7 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      # grist-widget-sdk and create-grist-widget always share a version
-      # number: one PR moves both, its description linking their release
-      # notes. Once it is merged into dev, `pnpm exec create-grist-widget
-      # upgrade` brings the template's files to the new version.
-      grist:
-        patterns: ["grist-widget-sdk", "create-grist-widget"]
-      # Minor/patch bumps of everything else arrive together as one PR.
+      # Minor/patch bumps arrive together as one PR.
       routine:
         update-types: ["minor", "patch"]
         exclude-patterns: ["grist-widget-sdk", "create-grist-widget"]
@@ -37,6 +38,8 @@ updates:
         patterns: ["vite", "@vitejs/*"]
         update-types: ["major"]
     ignore:
+      - dependency-name: "grist-widget-sdk"
+      - dependency-name: "create-grist-widget"
       # TypeScript 7 (the native port) drops the JavaScript compiler API that
       # typescript-eslint is built on: `pnpm lint` fails with "typescript-eslint
       # does not support TS 7.0". Remove this once typescript-eslint supports it.
