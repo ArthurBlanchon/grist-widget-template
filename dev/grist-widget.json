@@ -22,15 +22,15 @@
       "url": "https://github.com/ArthurBlanchon"
     }
   ],
-  "lastUpdatedAt": "2026-12-03T17:43:19.931Z",
+  "lastUpdatedAt": "2026-12-13T04:57:45.696Z",
   "gristWidgetSdk": {
     "schema": 1,
     "channel": "dev",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "repository": "https://github.com/ArthurBlanchon/grist-widget-template",
     "license": "MIT",
-    "sdk": "0.9.0",
-    "createGristWidget": "0.9.0",
+    "sdk": "0.9.1",
+    "createGristWidget": "0.9.1",
     "demo": "https://arthurblanchon.github.io/grist-widget-template/dev/demo/"
   }
 }
