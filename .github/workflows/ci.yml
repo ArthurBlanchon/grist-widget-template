@@ -158,7 +158,11 @@ jobs:
           package-manager-cache: false
       - run: pnpm install
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          # The runner's Microsoft apt source (PowerShell, Azure CLI) is none of ours, and its
+          # 403s fail the apt-get update that --with-deps runs: it goes first.
+          { grep -rl packages.microsoft.com /etc/apt/sources.list.d/ || true; } | xargs -r sudo rm -f
+          pnpm exec playwright install --with-deps chromium
       - name: In a real Grist, compared with the last release
         run: |
           baseline=()
