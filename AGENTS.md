@@ -81,6 +81,14 @@ mapping, and rendering all live in `src/app/App.tsx`: that's the file to edit.
   rule (shadcn's `chart` sets a `<style>` through `dangerouslySetInnerHTML`; pass the CSS
   as the element's children instead). Lint sees HTML elements only: a component that
   forwards `href` or `src` (`<BreadcrumbLink href={…}>`) needs `httpUrl(…)` too.
+- **More than one language:** list them in the declaration (`languages: ["en", "fr"]`),
+  write the texts with `defineMessages({ en: {…}, fr: {…} })` and read them with
+  `const t = useMessages(messages)`, both from `grist-widget-sdk`: the widget then speaks
+  the language the SDK's own screens do. A count is a plural message,
+  `{ one: "{n} file", other: "{n} files" }`, read with `t("files", { n })`; dates and
+  numbers go through `Intl` with `useWidgetLanguage()`
+  (<https://gristwidgets.com/docs/sdk/api/app#the-widgets-own-words>). No translation
+  library is needed.
 
 ## Operating contract
 
