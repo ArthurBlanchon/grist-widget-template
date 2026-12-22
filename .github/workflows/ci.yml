@@ -51,6 +51,12 @@ jobs:
       - run: pnpm install
       - run: pnpm lint
       - run: pnpm test
+      # SPEC.md against the tests and the declaration, once the widget has
+      # written a criterion there. Any "AC-" starts it, looser than `spec`
+      # reads them (`**AC-1**`), so a badly written criterion fails here
+      # instead of being skipped. A widget without a SPEC.md, or with one
+      # that only declares its `csp:`, skips it.
+      - run: if grep -qs 'AC-' SPEC.md; then pnpm spec; fi
       - run: pnpm build
 
   release:

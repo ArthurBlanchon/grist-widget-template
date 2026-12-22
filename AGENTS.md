@@ -107,10 +107,12 @@ mapping, and rendering all live in `src/app/App.tsx`: that's the file to edit.
 
    Trust `pnpm test` (headless, real assertions) for fast local feedback. Don't build or
    suggest a seeded `pnpm dev` preview.
-3. **Widget changes get a test.** `src/app/App.test.tsx` uses
-   `renderWithGrist(<App />, { widget, rows })` from `grist-widget-sdk/emulator/testing`: the
-   widget against its declared columns, mapped, with typed rows; no browser or real Grist doc
-   needed. Run `pnpm test`.
+3. **Widget changes start in `SPEC.md`, and get a test.** Write the acceptance criterion
+   first (`- **AC-3** Given …`), then its test, named for it (`it("AC-3 …")`), then the code.
+   `src/app/App.test.tsx` uses `renderWithGrist(<App />, { widget, rows })` from
+   `grist-widget-sdk/emulator/testing`: the widget against its declared columns, mapped, with
+   typed rows; no browser or real Grist doc needed. Run `pnpm test`, then `pnpm spec`: every
+   criterion has its test, and the spec's columns, title and access are the declaration's.
 4. **Always develop on `dev`, release by merging to `main`.** Commit and push to `dev` for
    every change — it auto-deploys a live preview at `.../dev/` that self-reloads inside an
    open Grist document a few seconds later. To release, run `pnpm release <patch|minor|major>`
@@ -154,6 +156,7 @@ from `grist-widget-sdk/src/`.
 | The widget's demo page in `public/demo/` (Docker to generate; served at `<channel>/demo/`) | `pnpm demo --save` |
 | Build | `pnpm build` |
 | Test | `pnpm test` |
+| `SPEC.md` against the tests and the declaration | `pnpm spec` |
 | Lint | `pnpm lint` |
 | Format | `pnpm format` |
 | Type-check | `pnpm typecheck` |
@@ -168,12 +171,13 @@ from `grist-widget-sdk/src/`.
 | --- | --- |
 | The widget (everything in it is the widget's own) | `src/app/` |
 | Its entry point (the `export const widget` declaration, the default export App) | `src/app/App.tsx` |
-| Widget test (the pattern to copy for new tests) | `src/app/App.test.tsx` |
+| The widget's contract: job, columns, access, acceptance criteria | `SPEC.md` |
+| Widget test (the pattern to copy for new tests; each named for its criterion) | `src/app/App.test.tsx` |
 | Smoke test (one smokeTestWidget call; CI runs it on SDK updates) | `src/app/App.smoke.test.tsx` |
 | Grist wiring (mountGristWidget(entry), inside vs. outside Grist; never edited) | `src/main.tsx` |
 | ui primitives | `src/components/ui/` |
 | Deploy workflow (runs grist-widget-deploy from the create-grist-widget devDependency: version guard, channel logic) | `.github/workflows/deploy.yml` |
-| Pull request checks (lint, test, build; into main: the release check and the widget in a real Grist) | `.github/workflows/ci.yml` |
+| Pull request checks (lint, test, spec, build; into main: the release check and the widget in a real Grist) | `.github/workflows/ci.yml` |
 | Dependency update PRs (weekly, against the dev branch; not the SDK's) | `.github/dependabot.yml` |
 | The daily notice of a new SDK release (an issue) | `.github/workflows/sdk-update.yml` |
 | Full walkthrough (dev loop, deploying, embedding) | `README.md` |
