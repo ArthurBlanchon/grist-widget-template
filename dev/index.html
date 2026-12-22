@@ -2,41 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <link rel="icon" type="image/svg+xml" href="/grist-widget-template/dev/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Grist Widget Template</title>
     <style>html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif}@media (prefers-color-scheme:dark){html,body{color:#fafafa;background-color:#0a0a0a}}@media (prefers-color-scheme:light){html,body{color:#1a1a1a;background-color:#fafafa}}#root{min-height:100%}</style>
-    <script type="module" crossorigin src="/grist-widget-template/dev/assets/index-BmLCRUrQ.js"></script>
-    <link rel="stylesheet" crossorigin href="/grist-widget-template/dev/assets/index-DCSMcMOV.css">
+    <script type="module" crossorigin src="/grist-widget-template/dev/assets/index-B-ACGPSM.js"></script>
+    <link rel="stylesheet" crossorigin href="/grist-widget-template/dev/assets/index-gI_7ZlvF.css">
   </head>
   <body>
     <div id="root"></div>
-    <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
-  <script>
-/* grist-widget-sdk dev channel: auto-reload when a newer build is published. */
-(function () {
-  var CURRENT = "84d85c7";
-  var POLL_MS = 5000;
-  async function check() {
-    try {
-      var res = await fetch("version.json?ts=" + Date.now(), { cache: "no-store" });
-      if (!res.ok) return;
-      var data = await res.json();
-      if (data && data.sha && data.sha !== CURRENT) {
-        var url = new URL(location.href);
-        url.searchParams.set("__dev", data.sha); // unique => busts Pages CDN + browser cache
-        location.replace(url.toString());        // preserves Grist's own iframe query params
-      }
-    } catch (e) { /* transient offline / 404 during publish: keep polling */ }
-  }
-  check(); // don't wait a full POLL_MS for the first check -- a plain
-           // (non-cache-busted) request for this very page can hit a stale
-           // CDN-cached index.html referencing JS assets a newer deploy
-           // already deleted, producing a blank/black screen until this
-           // fires; found live, waiting the full interval left that
-           // black screen up for ~5s on a fresh visit.
-  setInterval(check, POLL_MS);
-})();
-</script>
+    <script src="./grist-plugin-api-0.1.6.js"></script>
+  <!-- grist-widget-sdk dev channel: reloads when a newer build is published -->
+<script src="dev-reload.js" data-sha="e8648fc"></script>
 </body>
 </html>
