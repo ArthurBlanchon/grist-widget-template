@@ -21,8 +21,8 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1
       grist-widget-sdk:
-        specifier: ^0.13.0
-        version: 0.13.0(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.13.1
+        version: 0.13.1(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react:
         specifier: ^1.88.0
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
@@ -73,8 +73,8 @@ importers:
         specifier: ^4.14.1
         version: 4.14.1
       create-grist-widget:
-        specifier: ^0.13.0
-        version: 0.13.0(@eslint/js@10.0.1(eslint@10.17.0(jiti@2.7.0)))(@tailwindcss/vite@4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)))(@vitejs/plugin-react@6.3.1(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)))(axe-core@4.14.1)(eslint-plugin-react-hooks@7.1.1(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(globals@17.15.0)(playwright@1.66.1)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0))
+        specifier: ^0.13.1
+        version: 0.13.1(@eslint/js@10.0.1(eslint@10.17.0(jiti@2.7.0)))(@tailwindcss/vite@4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)))(@vitejs/plugin-react@6.3.1(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)))(axe-core@4.14.1)(eslint-plugin-react-hooks@7.1.1(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(globals@17.15.0)(playwright@1.66.1)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0))
       eslint:
         specifier: ^10.13.0
         version: 10.17.0(jiti@2.7.0)
@@ -1616,8 +1616,8 @@ packages:
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
-  create-grist-widget@0.13.0:
-    resolution: {integrity: sha512-pp2jfdx28NEEIlna4MzZv/rhQZ4dyEz++AIM+n72NnBug5/ENnATWKiV2RnGQjCK9/m99hYq7fbggOwikdYZCw==}
+  create-grist-widget@0.13.1:
+    resolution: {integrity: sha512-IcU8tqd62n6igmdXuXdXeV9sAnVDLoE2Wbo4kS8JPI+TpdLKprJ998AkkSOa/0Q7oY4gJ1IhwuuI1nvTTHVyhw==}
     engines: {node: ^22.22.2 || >=24.15.0}
     hasBin: true
     peerDependencies:
@@ -1953,8 +1953,8 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
-  grist-widget-sdk@0.13.0:
-    resolution: {integrity: sha512-io57nkI9+De7FZbLdpouEHJ5dE6W9KYfRlRDOuqGS0ulVboufcV0LdNbBmdQWhRiDBxtx8kjjejWdRuPDCJqhg==}
+  grist-widget-sdk@0.13.1:
+    resolution: {integrity: sha512-LRNkXjTu16nHDm2APG7PLeFLumYk24+W50Pbr8heGa9n+Q1Ms/Ap0II+NwmdwRXyPWZWIu+hsxYpqk9v5eE3Ew==}
     engines: {node: '>=18'}
     peerDependencies:
       '@testing-library/react': '>=14'
@@ -2729,8 +2729,8 @@ packages:
     resolution: {integrity: sha512-laJTa3Jb+VQpaC6DseHhF7dXVqHTfJPCRDaEbid/drOhgitgYku/letMUqOXFoWV0zIIUbjpdH2t+tYj4bQMRQ==}
     engines: {node: '>=8'}
 
-  systeminformation@5.33.37:
-    resolution: {integrity: sha512-AD6ZqS80XmeJ5mb3CvANDoii31hAtbCpVGnSgJxCUjiLXiKZY3fnUz68pkGXqJCWTnRl0zkN/7sy5/FomLkbog==}
+  systeminformation@5.33.38:
+    resolution: {integrity: sha512-SO70fRlm2/3w9giw8cOHPdjKG3R83YL8PUqvOFHgSj+Fmzs/LSwds5Bwz6eEFVadlgaLV4tBV5kxblEHg9Ab1g==}
     engines: {node: '>=10.0.0'}
     os: [darwin, linux, win32, freebsd, openbsd, netbsd, sunos, android]
     hasBin: true
@@ -3259,7 +3259,7 @@ snapshots:
       object-treeify: 1.1.33
       open: 8.4.2
       picomatch: 4.0.7
-      systeminformation: 5.33.37
+      systeminformation: 5.33.38
       undici: 7.30.5
       which: 4.0.0
       yocto-spinner: 1.2.2
@@ -4604,7 +4604,7 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  create-grist-widget@0.13.0(@eslint/js@10.0.1(eslint@10.17.0(jiti@2.7.0)))(@tailwindcss/vite@4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)))(@vitejs/plugin-react@6.3.1(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)))(axe-core@4.14.1)(eslint-plugin-react-hooks@7.1.1(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(globals@17.15.0)(playwright@1.66.1)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)):
+  create-grist-widget@0.13.1(@eslint/js@10.0.1(eslint@10.17.0(jiti@2.7.0)))(@tailwindcss/vite@4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)))(@vitejs/plugin-react@6.3.1(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)))(axe-core@4.14.1)(eslint-plugin-react-hooks@7.1.1(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(globals@17.15.0)(playwright@1.66.1)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)):
     dependencies:
       '@clack/prompts': 1.9.0
     optionalDependencies:
@@ -4912,7 +4912,7 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  grist-widget-sdk@0.13.0(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  grist-widget-sdk@0.13.1(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -5602,7 +5602,7 @@ snapshots:
     dependencies:
       min-indent: 1.0.1
 
-  systeminformation@5.33.37: {}
+  systeminformation@5.33.38: {}
 
   tailwind-merge@3.7.3: {}
 
