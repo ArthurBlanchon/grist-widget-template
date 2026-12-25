@@ -90,6 +90,32 @@ mapping, and rendering all live in `src/app/App.tsx`: that's the file to edit.
   (<https://gristwidgets.com/docs/sdk/api/app#the-widgets-own-words>). No translation
   library is needed.
 
+### The interface: always the catalog's Grist components
+
+Draw the widget with the catalog's Grist components, every time one fits: a field and a
+cell for each Grist column type, a row's files, the form and its side panel, the settings,
+the page frame. They already hold what a widget gets wrong on its own: each type read and
+written as Grist stores it, a cell the access rules hide, the keyboard, both themes,
+English and French.
+
+- **Install them before the first screen:**
+  `pnpm exec shadcn add https://gristwidgets.com/r/grist.json` writes them into
+  `src/components/grist/`, as source the widget owns. It needs the `base-nova` style in
+  `components.json` (a widget made on Radix moves first). What each component is, what the
+  widget needs first and what a form that shows attachments adds to `SPEC.md`:
+  <https://gristwidgets.com/docs/cli#the-catalogs-components>.
+- **Never write a second one.** No field, cell, form, settings panel or page frame of the
+  widget's own where the library has one; the rest of the interface is built on shadcn's
+  components (`pnpm exec shadcn add <name>`), not on native controls.
+- **When one is missing,** or one can't do what the widget needs: build it in `src/app/`,
+  on those components, and open an issue so it can join the library, titled
+  `Component: <what it is>`, saying what was missing and what you built instead, with no
+  data from a document:
+  <https://github.com/ArthurBlanchon/grist-widget-sdk/issues/new?template=improvement.yml>
+  (or `gh issue create --repo ArthurBlanchon/grist-widget-sdk`). If you can't open it,
+  give its text to the person you work for. A fault in a library component is reported the
+  same way, not patched silently in the widget's copy.
+
 ## Operating contract
 
 1. **Widgets use the SDK.** No direct `window.grist.*` calls — use `useGrist()` and the
@@ -139,7 +165,9 @@ and its tests, and adapt what fits into `src/app/`:
 demo: <https://gristwidgets.com/widgets/>). For example: drag and drop between columns
 (`kanban-board`), a form that writes a record (`record-editor`), many rows at once
 (`bulk-editor`), attachments (`attachment-viewer`, `file-uploader`), a map (`map`), a
-chart (`chart-builder`). Copy code, never a dependency on `widgets/_shared/`: it exists only
+chart (`chart-builder`). Their Grist components are installed, not copied (the interface,
+above). Copy the rest as code, never a
+dependency on `widgets/_shared/`: it exists only
 in that repository. `main` builds against the SDK in development: before copying a
 `grist-widget-sdk` name, check that this widget's version exports it
 (`node_modules/grist-widget-sdk/dist/`), or read the catalog at the tag
@@ -216,6 +244,8 @@ Full detail, including the two live URLs (`/latest/` and `/v<version>/`): `READM
   keeps a compromised release from reaching the widget
 - Adding widget code outside `src/app/`, or editing the template's files to change the
   widget (see the widget contract above)
+- Writing a field, a cell, a form or a settings panel where the catalog's Grist components
+  have one, or building a missing one without opening its issue (the interface, above)
 - Adding `minimumReleaseAgeExclude` entries to `pnpm-workspace.yaml` to get an install or a
   check green, or deleting the ones pnpm wrote for `grist-widget-sdk` and `create-grist-widget` on release day (see
   `README.md`): pnpm's 24 h age check protects the widget's supply chain
