@@ -7,5 +7,5 @@
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
-  - create-grist-widget@0.13.4
-  - grist-widget-sdk@0.13.4
+  - create-grist-widget@0.18.0
+  - grist-widget-sdk@0.18.0

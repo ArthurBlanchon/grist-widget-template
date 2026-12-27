@@ -7,7 +7,7 @@
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+    --font-sans: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -31,7 +31,9 @@
     --color-muted: var(--muted);
     --color-secondary-foreground: var(--secondary-foreground);
     --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
+    /* Set when a theme pasted in Grist is adjusted: a button keeps its main colour, and --primary, for text and lines, is moved until it reads. */
+    --color-primary-foreground: var(--primary-surface-foreground, var(--primary-foreground));
+    --background-color-primary: var(--primary-surface, var(--primary));
     --color-primary: var(--primary);
     --color-popover-foreground: var(--popover-foreground);
     --color-popover: var(--popover);
@@ -49,7 +51,9 @@
 }
 
 :root {
-    color-scheme: light;
+    /* Grist's page shows through until the SDK sets the theme's class: `light dark` keeps the frame see-through. */
+    color-scheme: light dark;
+    --font-sans: 'Geist Variable', sans-serif;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -84,6 +88,10 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
+}
+
+.light {
+    color-scheme: light;
 }
 
 .dark {
@@ -132,12 +140,17 @@
     height: 100%;
   }
   html {
-    @apply bg-background font-sans;
+    @apply font-sans;
+    /* With a mouse, the density of Grist's own panels: a field 28 px high, its text 13 px.
+       On a touch screen, shadcn's sizes stay. */
+    @media (pointer: fine) {
+      --spacing: 0.21875rem;
+      --text-sm: 0.8125rem;
+      --text-base: 0.875rem;
+    }
   }
-  body {
-    @apply bg-background text-foreground;
-  }
-  #root {
+  :is(.light, .dark),
+  :is(.light, .dark) body {
     @apply bg-background text-foreground;
   }
 }

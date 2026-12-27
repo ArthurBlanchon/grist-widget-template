@@ -48,7 +48,7 @@ mapping, and rendering all live in `src/app/App.tsx`: that's the file to edit.
 
 - **The template's:** `src/main.tsx`, `src/components/theme-provider.tsx`,
   `src/lib/utils.ts`, `src/vite-env.d.ts`, the workflows and Dependabot config,
-  `vite.config.ts`, `tsconfig.json`, `eslint.config.js`, the Prettier config,
+  `vite.config.ts`, `tsconfig.json`, `oxlint.config.ts`, the Prettier config,
   `CLAUDE.md` and this file.
   Leave them as they are: `pnpm exec create-grist-widget upgrade` rewrites them to the
   template of the `create-grist-widget` version the widget depends on
@@ -70,17 +70,19 @@ mapping, and rendering all live in `src/app/App.tsx`: that's the file to edit.
   server, which `fetchWithAuth()` needs): <https://gristwidgets.com/docs/cli#the-build>.
   `pnpm dev` sets no policy, so a call that works there can be refused in the build:
   `create-grist-widget check` prints each refusal.
-- **The lint rules** come with it too (`eslint.config.js` re-exports
-  `create-grist-widget/eslint`), and `pnpm lint` refuses what lets a document's content
+- **The lint rules** come with it too (`oxlint.config.ts` re-exports
+  `create-grist-widget/oxlint`), and `pnpm lint` refuses what lets a document's content
   attack its reader: `dangerouslySetInnerHTML`, `srcDoc`, `eval`, the `grist` global, and
   a computed `href` or `src` that doesn't go through `httpUrl()` from `grist-widget-sdk`
   (<https://gristwidgets.com/docs/sdk/api/helpers>), which keeps `http(s)` links only. A
   URL the widget made itself (a `blob:` it fetched, a `mailto:`) disables that line with
-  the reason: `// eslint-disable-next-line no-restricted-syntax -- <why this URL is safe>`.
+  the reason: `// oxlint-disable-next-line grist/http-url -- <why this URL is safe>`.
   A component `shadcn add` wrote is checked like the rest: fix it rather than disable the
   rule (shadcn's `chart` sets a `<style>` through `dangerouslySetInnerHTML`; pass the CSS
   as the element's children instead). Lint sees HTML elements only: a component that
   forwards `href` or `src` (`<BreadcrumbLink href={…}>`) needs `httpUrl(…)` too.
+  It also refuses a cell converted by hand (`Number(row.Price)`, `new Date(row.Due)`):
+  the SDK has read it already, and `Number(null)` turns a hidden amount into 0.
 - **More than one language:** list them in the declaration (`languages: ["en", "fr"]`),
   write the texts with `defineMessages({ en: {…}, fr: {…} })` and read them with
   `const t = useMessages(messages)`, both from `grist-widget-sdk`: the widget then speaks
