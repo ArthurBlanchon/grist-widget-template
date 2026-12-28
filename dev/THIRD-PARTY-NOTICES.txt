@@ -616,7 +616,7 @@ Apache License
 
 ------------------------------------------------------------------------
 
-grist-widget-sdk@0.19.0 (MIT)
+grist-widget-sdk@0.19.1 (MIT)
 
 MIT License
 
