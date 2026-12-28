@@ -27,8 +27,8 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0
       grist-widget-sdk:
-        specifier: ^0.19.0
-        version: 0.19.0(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.19.1
+        version: 0.19.1(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react:
         specifier: ^1.88.0
         version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
@@ -76,8 +76,8 @@ importers:
         specifier: ^4.14.1
         version: 4.14.1
       create-grist-widget:
-        specifier: ^0.19.0
-        version: 0.19.0(@tailwindcss/vite@4.3.5(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)))(@vitejs/plugin-react@6.4.0(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)))(axe-core@4.14.1)(oxlint@1.98.0)(playwright@1.66.1)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0))
+        specifier: ^0.19.1
+        version: 0.19.1(@tailwindcss/vite@4.3.5(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)))(@vitejs/plugin-react@6.4.0(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)))(axe-core@4.14.1)(oxlint@1.98.0)(playwright@1.66.1)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0))
       jsdom:
         specifier: ^31.0.1
         version: 31.3.0
@@ -1086,8 +1086,8 @@ packages:
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
-  create-grist-widget@0.19.0:
-    resolution: {integrity: sha512-27GF/KsJQj1jN0CZNGfgOmGNSJcBqTJTT5LQ2To0POF8uBtVTv5Qkinw2CrgwskfbDJBDk2pBud5xrndYKpRsw==}
+  create-grist-widget@0.19.1:
+    resolution: {integrity: sha512-6mbL7I/K3I9/sYES8J8OStrxirhU4SKB8Zziu586fCm6smxbFUeOlZDue8rw9/3aCDdyqf9eHJ4y8hBeAbkpXw==}
     engines: {node: ^22.22.2 || >=24.15.0}
     hasBin: true
     peerDependencies:
@@ -1382,8 +1382,8 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
-  grist-widget-sdk@0.19.0:
-    resolution: {integrity: sha512-r9ZrgwmlvhiZLB1LGgjo3NRrFGcBgt9hYMLu/4pXnJ3Gd8AVXISqNGz8HziitKDKdCcwwfZpjwHMC8QT3D1IhQ==}
+  grist-widget-sdk@0.19.1:
+    resolution: {integrity: sha512-5lVRGnQw5V30ooMYec5F/6Jb194qSaBSBzPh9FVLOEEWbfBWWMqpnVBQXoI86IQG6IZqdwaLtWsJK5qof70ixQ==}
     engines: {node: '>=18'}
     peerDependencies:
       '@testing-library/react': '>=14'
@@ -3179,7 +3179,7 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  create-grist-widget@0.19.0(@tailwindcss/vite@4.3.5(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)))(@vitejs/plugin-react@6.4.0(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)))(axe-core@4.14.1)(oxlint@1.98.0)(playwright@1.66.1)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)):
+  create-grist-widget@0.19.1(@tailwindcss/vite@4.3.5(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)))(@vitejs/plugin-react@6.4.0(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)))(axe-core@4.14.1)(oxlint@1.98.0)(playwright@1.66.1)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)):
     dependencies:
       '@clack/prompts': 1.9.0
     optionalDependencies:
@@ -3423,7 +3423,7 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  grist-widget-sdk@0.19.0(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  grist-widget-sdk@0.19.1(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
