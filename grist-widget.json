@@ -1,36 +1,26 @@
 {
   "name": "Grist Widget Template",
   "widgetId": "@arthurblanchon/grist-widget-template",
-  "url": "https://arthurblanchon.github.io/grist-widget-template/v0.18.0/",
+  "url": "https://arthurblanchon.github.io/grist-widget-template/v0.19.0/",
   "published": true,
   "accessLevel": "full",
-  "columns": [
-    {
-      "name": "Title",
-      "type": "Text"
-    },
-    {
-      "name": "Done",
-      "type": "Bool"
-    }
-  ],
   "renderAfterReady": false,
-  "description": "Mark the selected task done.",
+  "description": "The rows of a table, each opened in its form.",
   "authors": [
     {
       "name": "ArthurBlanchon",
       "url": "https://github.com/ArthurBlanchon"
     }
   ],
-  "lastUpdatedAt": "2026-12-27T10:23:55.652Z",
+  "lastUpdatedAt": "2026-12-28T16:49:48.506Z",
   "gristWidgetSdk": {
     "schema": 1,
     "channel": "release",
-    "version": "0.18.0",
+    "version": "0.19.0",
     "repository": "https://github.com/ArthurBlanchon/grist-widget-template",
     "license": "MIT",
-    "sdk": "0.18.0",
-    "createGristWidget": "0.18.0",
-    "demo": "https://arthurblanchon.github.io/grist-widget-template/v0.18.0/demo/"
+    "sdk": "0.19.0",
+    "createGristWidget": "0.19.0",
+    "demo": "https://arthurblanchon.github.io/grist-widget-template/v0.19.0/demo/"
   }
 }
