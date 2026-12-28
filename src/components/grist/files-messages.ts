@@ -1,0 +1,46 @@
+import { defineMessages } from "@/lib/grist/i18n"
+
+import { messages } from "@/components/grist/messages"
+
+export const filesMessages = defineMessages({
+  en: {
+    ...messages.en,
+    fileUnnamed: "File {id}",
+    fileFailed: "{name} could not be fetched from Grist.",
+    fileFailedShort: "Not fetched",
+    fileNoPreview: "{name} can't be shown here.",
+    fileDownload: "Download {name}",
+    fileShort: "File",
+    fileOpen: "Open {name}",
+    fileRemove: "Remove {name}",
+    filePosition: "File {i} of {n}",
+    filePrevious: "Previous",
+    fileNext: "Next",
+    fileSave: "Download",
+    fileNotUploaded: "{name} could not be added: {error}",
+    filesAdd: "Add files",
+    filesDrop: "or drop them here",
+    filesAll: "Show all {n} files",
+    filesUploading: { one: "Adding {n} file…", other: "Adding {n} files…" },
+  },
+  fr: {
+    ...messages.fr,
+    fileUnnamed: "Fichier {id}",
+    fileFailed: "{name} n'a pas pu être récupéré depuis Grist.",
+    fileFailedShort: "Non récupéré",
+    fileNoPreview: "{name} ne peut pas être affiché ici.",
+    fileDownload: "Télécharger {name}",
+    fileShort: "Fichier",
+    fileOpen: "Ouvrir {name}",
+    fileRemove: "Retirer {name}",
+    filePosition: "Fichier {i} sur {n}",
+    filePrevious: "Précédent",
+    fileNext: "Suivant",
+    fileSave: "Télécharger",
+    fileNotUploaded: "{name} n'a pas pu être ajouté : {error}",
+    filesAdd: "Ajouter des fichiers",
+    filesDrop: "ou déposez-les ici",
+    filesAll: "Afficher les {n} fichiers",
+    filesUploading: { one: "Ajout de {n} fichier…", other: "Ajout de {n} fichiers…" },
+  },
+})

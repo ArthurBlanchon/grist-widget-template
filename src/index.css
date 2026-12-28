@@ -3,7 +3,20 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+/* Tailwind skips what git ignores, as it does these two in the template's own repository. */
+@source "./components/grist";
+@source "./components/ui";
+
 @custom-variant dark (&:is(.dark *));
+
+/* A colour taken from data, a Grist choice's: the widget sets --data for the light theme and
+   --data-dark for the dark one, since Grist's choice colours are made for light backgrounds. */
+@utility bg-data {
+    background-color: var(--data);
+    &:is(.dark *) {
+        background-color: var(--data-dark);
+    }
+}
 
 @theme inline {
     --font-heading: var(--font-sans);
@@ -21,10 +34,22 @@
     --color-chart-3: var(--chart-3);
     --color-chart-2: var(--chart-2);
     --color-chart-1: var(--chart-1);
+    --color-category-1: var(--category-1);
+    --color-category-2: var(--category-2);
+    --color-category-3: var(--category-3);
+    --color-category-4: var(--category-4);
+    --color-category-5: var(--category-5);
+    --color-category-6: var(--category-6);
+    --color-scale-1: var(--scale-1);
+    --color-scale-2: var(--scale-2);
+    --color-scale-3: var(--scale-3);
+    --color-scale-4: var(--scale-4);
+    --color-scale-5: var(--scale-5);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
+    --color-warning: var(--warning);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
@@ -71,14 +96,25 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
+    /* A warning's tint and border (amber); its text stays the foreground, for contrast. */
+    --warning: oklch(0.769 0.188 70.08);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    /* Charts, a map's categories, a Gantt's groups: five hues told apart two by two, with
+       a colour-vision deficiency too, each at least 3:1 on the background. */
+    --chart-1: oklch(0.44 0.18 262);
+    --chart-2: oklch(0.65 0.18 45);
+    --chart-3: oklch(0.65 0.12 177);
+    --chart-4: oklch(0.68 0.18 303);
+    --chart-5: oklch(0.44 0.18 354);
+    /* A quantity (a country's value on the map): one hue, from the page's background, low, to the
+       strongest contrast with it, high. */
+    --scale-1: oklch(0.88 0.05 255);
+    --scale-2: oklch(0.74 0.11 255);
+    --scale-3: oklch(0.6 0.16 257);
+    --scale-4: oklch(0.47 0.16 259);
+    --scale-5: oklch(0.34 0.11 260);
     --radius: 0.625rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
@@ -88,6 +124,14 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
+    /* Categories: hues that tell groups apart (a Kanban column whose status has no colour of
+       its own in Grist). Used whole for a mark, and at 10 to 15% for a tint. */
+    --category-1: oklch(0.62 0.15 255);
+    --category-2: oklch(0.72 0.15 75);
+    --category-3: oklch(0.66 0.14 155);
+    --category-4: oklch(0.64 0.18 15);
+    --category-5: oklch(0.6 0.16 300);
+    --category-6: oklch(0.68 0.11 205);
 }
 
 .light {
@@ -111,14 +155,20 @@
     --accent: oklch(0.269 0 0);
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
+    --warning: oklch(0.769 0.188 70.08);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    --chart-1: oklch(0.53 0.18 260);
+    --chart-2: oklch(0.69 0.16 55);
+    --chart-3: oklch(0.67 0.12 181);
+    --chart-4: oklch(0.69 0.18 303);
+    --chart-5: oklch(0.55 0.18 358);
+    --scale-1: oklch(0.34 0.11 260);
+    --scale-2: oklch(0.47 0.16 259);
+    --scale-3: oklch(0.6 0.16 257);
+    --scale-4: oklch(0.74 0.11 255);
+    --scale-5: oklch(0.88 0.05 255);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.488 0.243 264.376);
@@ -127,6 +177,12 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+    --category-1: oklch(0.7 0.14 255);
+    --category-2: oklch(0.78 0.14 75);
+    --category-3: oklch(0.72 0.13 155);
+    --category-4: oklch(0.7 0.16 15);
+    --category-5: oklch(0.68 0.15 300);
+    --category-6: oklch(0.75 0.1 205);
 }
 
 @layer base {
