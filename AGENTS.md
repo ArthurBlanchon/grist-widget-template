@@ -11,38 +11,41 @@
 
 ## The widget contract
 
-The widget lives in `src/app/`. Its entry point, `src/app/App.tsx`, exports its declaration
-and the widget:
+The widget is `src/app/App.tsx`. It exports its declaration (`widget`, from
+`defineGristWidget()`), its settings, and the page every widget has, one `<WidgetFrame>`,
+around **its heart: the part you write**.
 
-```tsx
-export const widget = defineGristWidget({
-  title: "...",
-  description: "...",
-  requiredAccess: "read table",
-  columns: [{ name: "Title", type: "Text" }],
-})
+- **Read `src/components/grist/frame.tsx` first, down to its first `export`.** It says what a
+  heart is given, what the frame does by itself, and what is left to you. Two hearts to
+  read, a board and a chart: <https://gristwidgets.com/docs/cli#the-heart-of-a-widget>.
+- **Never write a second one:** no page frame, form, field, cell or settings panel of the
+  widget's own. The rest is shadcn's components (`pnpm exec shadcn add <name or address>`),
+  not native controls.
+- **Change `src/app/` (the heart, its settings) and the colours in `src/index.css`; leave
+  `src/components/grist/`, `src/components/ui/` and `src/lib/grist/` as they came,** so that
+  a refresh loses nothing: a component to change is copied into `src/app/` first.
+- **When a Grist component is missing,** or has a fault: build what the widget needs in
+  `src/app/`, on the others, and open an issue titled `Component: <what it is>`, saying what
+  was missing and what you built, with no data from a document
+  (`gh issue create --repo ArthurBlanchon/grist-widget-sdk`). If you can't, give its text to
+  the person you work for.
+- **The start declares no column:** it reads those its section shows, by their id, on any
+  table. A widget for other people's documents declares them
+  (`columns: [{ name: "Title", type: "Text" }]`): each person maps theirs in Grist's panel,
+  and the rows hold them under your names.
 
-export default function App() {
-  const w = widget.useGrist() // typed from the declaration: no generics
-  // w.mappedRecord, w.updateRecord({ Title: "..." }), ...
-}
-```
+A widget without `src/components/grist/frame.tsx` was made before it, and draws its own page
+from `widget.useGrist()` (`w.mappedRecord`, `w.updateRecord({ Title: "..." })`): that goes on
+working, and so does one that exports `GRIST_OPTIONS` and `WIDGET_METADATA` instead of
+`widget`. To use the components in it
+(<https://gristwidgets.com/docs/cli#the-catalogs-components>):
+`pnpm exec shadcn add https://gristwidgets.com/r/grist.json`.
 
-The declaration may live in a file of its own (`src/app/widget.ts`), as long as `App.tsx`
-re-exports it. A widget made before `defineGristWidget` exports `GRIST_OPTIONS` and
-`WIDGET_METADATA` instead; both forms work.
-
-`src/main.tsx` is one call, `mountGristWidget(entry, { dev })` from `grist-widget-sdk/app`,
-with `entry` the module `src/app/App.tsx`: inside Grist it renders the widget in
-`GristWidgetProvider` and `GristBoundary`, with the SDK's alerts and Grist's light/dark
-theme. A widget with settings exports `Settings` (only the fields, which write its options)
-from `src/app/App.tsx`: Grist's "Open configuration" then opens the SDK's Settings view,
-which `w.openConfiguration()` opens from the widget's own button
-(<https://gristwidgets.com/docs/sdk/guide/widget-options>). To replace the alerts or the
-pages shown outside Grist, export `Alerts`, `LocalDevPage` or `ReleasePage` from
-`src/app/App.tsx`; a provider goes inside `App`. Never
-edit `src/main.tsx`: `upgrade` refuses to run over a changed one. Access level, column
-mapping, and rendering all live in `src/app/App.tsx`: that's the file to edit.
+`src/main.tsx` is one call, `mountGristWidget(entry, { dev })` from `grist-widget-sdk/app`:
+inside Grist it renders the widget in `GristWidgetProvider` and `GristBoundary`, with the
+SDK's alerts and Grist's light/dark theme. To replace the alerts or the pages shown outside
+Grist, export `Alerts`, `LocalDevPage` or `ReleasePage` from `src/app/App.tsx`; a provider
+goes inside `App`. Never edit `src/main.tsx`: `upgrade` refuses to run over a changed one.
 
 ### What is the template's, what is the widget's
 
@@ -54,9 +57,12 @@ mapping, and rendering all live in `src/app/App.tsx`: that's the file to edit.
   template of the `create-grist-widget` version the widget depends on
   (<https://gristwidgets.com/docs/cli/upgrading>), and a local edit would be lost.
 - **The widget's:** everything else. `src/app/` holds its code and tests, the smoke test
-  included: put every new component, hook, helper and asset there. `src/components/ui/`
-  holds the shadcn primitives, where `shadcn add` writes (next to any other registry
-  folder it installs), `src/index.css` the theme, and `components.json` shadcn's
+  included: put every new component, hook, helper and asset there. `src/components/grist/`
+  and `src/lib/grist/` hold the catalog's Grist components, `src/components/ui/` shadcn's:
+  copies, which no upgrade changes. On an up-to-date SDK, a refresh,
+  `pnpm exec shadcn add https://gristwidgets.com/r/grist.json --overwrite`, writes the
+  current ones over them: read `git diff` after it.
+  `src/index.css` holds the theme, and `components.json` shadcn's
   configuration, registries included. `tsconfig.app.json` and
   `tsconfig.node.json` keep the widget's own paths and types (their compiler settings come
   from `grist-widget-sdk`). `README.md`, `index.html`, `public/` and
@@ -92,32 +98,6 @@ mapping, and rendering all live in `src/app/App.tsx`: that's the file to edit.
   (<https://gristwidgets.com/docs/sdk/api/app#the-widgets-own-words>). No translation
   library is needed.
 
-### The interface: always the catalog's Grist components
-
-Draw the widget with the catalog's Grist components, every time one fits: a field and a
-cell for each Grist column type, a row's files, the form and its side panel, the settings,
-the page frame. They already hold what a widget gets wrong on its own: each type read and
-written as Grist stores it, a cell the access rules hide, the keyboard, both themes,
-English and French.
-
-- **Install them before the first screen:**
-  `pnpm exec shadcn add https://gristwidgets.com/r/grist.json` writes them into
-  `src/components/grist/`, as source the widget owns. It needs the `base-nova` style in
-  `components.json` (a widget made on Radix moves first). What each component is, what the
-  widget needs first and what a form that shows attachments adds to `SPEC.md`:
-  <https://gristwidgets.com/docs/cli#the-catalogs-components>.
-- **Never write a second one.** No field, cell, form, settings panel or page frame of the
-  widget's own where the library has one; the rest of the interface is built on shadcn's
-  components (`pnpm exec shadcn add <name>`), not on native controls.
-- **When one is missing,** or one can't do what the widget needs: build it in `src/app/`,
-  on those components, and open an issue so it can join the library, titled
-  `Component: <what it is>`, saying what was missing and what you built instead, with no
-  data from a document:
-  <https://github.com/ArthurBlanchon/grist-widget-sdk/issues/new?template=improvement.yml>
-  (or `gh issue create --repo ArthurBlanchon/grist-widget-sdk`). If you can't open it,
-  give its text to the person you work for. A fault in a library component is reported the
-  same way, not patched silently in the widget's copy.
-
 ## Operating contract
 
 1. **Widgets use the SDK.** No direct `window.grist.*` calls — use `useGrist()` and the
@@ -128,8 +108,8 @@ English and French.
    three ways, none of them a preview:
    - **`pnpm dev`, then `http://localhost:5173/demo/index.html`:** the demo page,
      `public/demo/` (Grist itself, running in the browser from static files), on the dev
-     server's widget, so edits reload in place. No Docker. After changing the declared
-     columns, regenerate its document with `pnpm demo --save`.
+     server's widget, so edits reload in place. No Docker. After changing its tables,
+     in `src/app/demo.ts`, regenerate its document with `pnpm demo --save`.
    - **`pnpm demo`:** a real Grist in Docker (pinned image) with a generated document.
    - **The `dev` branch's `/dev/`** in a Grist document of the owner's: the check that counts.
 
@@ -137,9 +117,10 @@ English and French.
    suggest a seeded `pnpm dev` preview.
 3. **Widget changes start in `SPEC.md`, and get a test.** Write the acceptance criterion
    first (`- **AC-3** Given …`), then its test, named for it (`it("AC-3 …")`), then the code.
-   `src/app/App.test.tsx` uses `renderWithGrist(<App />, { widget, rows })` from
-   `grist-widget-sdk/emulator/testing`: the widget against its declared columns, mapped, with
-   typed rows; no browser or real Grist doc needed. Run `pnpm test`, then `pnpm spec`: every
+   `src/app/App.test.tsx` uses `renderWithGrist()` from `grist-widget-sdk/emulator/testing`:
+   the widget on the tables of `src/app/document.ts`, or, once it declares columns, on `rows`
+   of them, mapped (`renderWithGrist(<App />, { widget, rows })`); no browser or real Grist
+   doc needed. Run `pnpm test`, then `pnpm spec`: every
    criterion has its test, and the spec's columns, title and access are the declaration's.
 4. **Always develop on `dev`, release by merging to `main`.** Commit and push to `dev` for
    every change — it auto-deploys a live preview at `.../dev/` that self-reloads inside an
@@ -167,10 +148,8 @@ and its tests, and adapt what fits into `src/app/`:
 demo: <https://gristwidgets.com/widgets/>). For example: drag and drop between columns
 (`kanban-board`), a form that writes a record (`record-editor`), many rows at once
 (`bulk-editor`), attachments (`attachment-viewer`, `file-uploader`), a map (`map`), a
-chart (`chart-builder`). Their Grist components are installed, not copied (the interface,
-above). Copy the rest as code, never a
-dependency on `widgets/_shared/`: it exists only
-in that repository. `main` builds against the SDK in development: before copying a
+chart (`chart-builder`). Their Grist components are the ones you have. Copy the rest as
+code, never a dependency on `widgets/_shared/`: it exists only in that repository. `main` builds against the SDK in development: before copying a
 `grist-widget-sdk` name, check that this widget's version exports it
 (`node_modules/grist-widget-sdk/dist/`), or read the catalog at the tag
 `grist-widget-sdk@<that version>`. A missing name means upgrading the SDK, never importing
@@ -202,7 +181,9 @@ from `grist-widget-sdk/src/`.
 | The widget (everything in it is the widget's own) | `src/app/` |
 | Its entry point (the `export const widget` declaration, the default export App) | `src/app/App.tsx` |
 | The widget's contract: job, columns, access, acceptance criteria | `SPEC.md` |
+| Its frame: what a heart is given, under the imports | `src/components/grist/frame.tsx` |
 | Widget test (the pattern to copy for new tests; each named for its criterion) | `src/app/App.test.tsx` |
+| The tables the tests run on; the demo's | `src/app/document.ts`; `src/app/demo.ts` |
 | Smoke test (one smokeTestWidget call; CI runs it on SDK updates) | `src/app/App.smoke.test.tsx` |
 | Grist wiring (mountGristWidget(entry), inside vs. outside Grist; never edited) | `src/main.tsx` |
 | ui primitives | `src/components/ui/` |
@@ -236,18 +217,9 @@ Full detail, including the two live URLs (`/latest/` and `/v<version>/`): `READM
 
 ## Anti-patterns
 
-- Calling `window.grist.*` inside widget code instead of the SDK's hooks
-- Building or describing a seeded/live `pnpm dev` preview — deliberately not how this
-  template works (see above); `pnpm test` is the trusted local loop, real Grist via `/dev/`
-  is the trusted real one
-- Merging `dev` into `main` without bumping `package.json`'s `version` first
 - Lowering `create-grist-widget update`'s 7-day wait, or installing a newer
   `grist-widget-sdk` or `create-grist-widget` by hand to get ahead of it: the wait is what
   keeps a compromised release from reaching the widget
-- Adding widget code outside `src/app/`, or editing the template's files to change the
-  widget (see the widget contract above)
-- Writing a field, a cell, a form or a settings panel where the catalog's Grist components
-  have one, or building a missing one without opening its issue (the interface, above)
 - Adding `minimumReleaseAgeExclude` entries to `pnpm-workspace.yaml` to get an install or a
   check green, or deleting the ones pnpm wrote for `grist-widget-sdk` and `create-grist-widget` on release day (see
   `README.md`): pnpm's 24 h age check protects the widget's supply chain

@@ -1,6 +1,7 @@
 ---
 title: Grist Widget Template
 access: full
+csp: connect-src grist; object-src blob:
 ---
 
 # Grist Widget Template
@@ -11,25 +12,23 @@ agree.
 
 ## Job
 
-Someone working through a list of tasks marks the selected one done without
-leaving the page that shows it.
+Someone reads the rows of a table and opens one to change it.
 
 ## Columns
 
-| Column | Type | Required | Use                                            |
-| ------ | ---- | -------- | ---------------------------------------------- |
-| Title  | Text | yes      | The task's name, shown as the heading          |
-| Done   | Bool | yes      | Whether the task is done; the button writes it |
+None is declared: the widget reads the table's own, by their id.
 
 ## Access
 
-`full`: the button writes the row's Done.
+`full`: the form writes the row. `csp` lets it show and add a table's
+attachments, which are on the document's Grist server: remove the line if the
+widget has no form, or no attachments.
 
 ## Acceptance criteria
 
-- **AC-1** Given a selected task, its title is shown.
-- **AC-2** Given a click on "Mark as done", the row's Done is written in
-  Grist, and the button offers to mark it as not done.
+- **AC-1** Given a table, each row is shown with its first columns.
+- **AC-2** Given a click on a row, its form opens, and Save writes in Grist
+  what was changed.
 
 ## Standard criteria
 
@@ -45,7 +44,3 @@ answers for, and remove the others: `pnpm spec` holds it to those listed.
 
 A test proves AC-volume. The other three are proved in a real Grist:
 `pnpm exec create-grist-widget check --standard` (Docker).
-
-## Out of scope
-
-- Adding or deleting a task.
