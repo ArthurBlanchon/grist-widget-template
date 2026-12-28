@@ -1,0 +1,26 @@
+{
+  "name": "Grist Widget Template",
+  "widgetId": "@arthurblanchon/grist-widget-template",
+  "url": "https://arthurblanchon.github.io/grist-widget-template/v0.19.1/",
+  "published": true,
+  "accessLevel": "full",
+  "renderAfterReady": false,
+  "description": "The rows of a table, each opened in its form.",
+  "authors": [
+    {
+      "name": "ArthurBlanchon",
+      "url": "https://github.com/ArthurBlanchon"
+    }
+  ],
+  "lastUpdatedAt": "2026-12-28T18:06:49.090Z",
+  "gristWidgetSdk": {
+    "schema": 1,
+    "channel": "release",
+    "version": "0.19.1",
+    "repository": "https://github.com/ArthurBlanchon/grist-widget-template",
+    "license": "MIT",
+    "sdk": "0.19.1",
+    "createGristWidget": "0.19.1",
+    "demo": "https://arthurblanchon.github.io/grist-widget-template/v0.19.1/demo/"
+  }
+}
