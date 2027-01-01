@@ -616,7 +616,7 @@ Apache License
 
 ------------------------------------------------------------------------
 
-grist-widget-sdk@0.19.1 (MIT)
+grist-widget-sdk@0.20.0 (MIT)
 
 MIT License
 
@@ -886,7 +886,7 @@ BSD 2-Clause License:
 
 ------------------------------------------------------------------------
 
-lucide-react@1.96.0 (ISC)
+lucide-react@1.98.0 (ISC)
 
 ISC License
 
