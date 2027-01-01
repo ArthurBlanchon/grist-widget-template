@@ -1,7 +1,7 @@
 import { useCallback, useState, type KeyboardEvent, type ReactNode } from "react"
 
 import { useMessages } from "grist-widget-sdk"
-import { Area, Bar, BarChart, CartesianGrid, ComposedChart, DefaultZIndexes, Line, Pie, PieChart, PolarAngleAxis, PolarGrid, Radar, RadarChart, Text, Tooltip, useChartWidth, usePlotArea, XAxis, YAxis, ZIndexLayer } from "recharts"
+import { Area, Bar, BarChart, CartesianGrid, ComposedChart, DefaultZIndexes, Line, Pie, PieChart, PolarAngleAxis, PolarGrid, Radar, RadarChart, Scatter, ScatterChart, Text, Tooltip, useChartWidth, usePlotArea, XAxis, YAxis, ZIndexLayer } from "recharts"
 
 import { cn } from "@/lib/utils"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
@@ -18,11 +18,49 @@ export type Choice = { chosen: string | null; choose: (label: string) => void }
 /** What a category says: each series' number there, a pie's slice its own. */
 type Said = (d: Datum) => { key: string; name: string; value: string; colour: string }[]
 
-/** `text` writes the axis. The legend leaves the chart's bottom corners free, for a button. Given a `choice`, each category is a button. */
-export function ChartView({ kind, data, series, text, choice, className }: { kind: ChartKind; data: Datum[]; series: Series[]; text: (value: number) => string; choice?: Choice; className?: string }) {
+/**
+ * `text` writes the axis. The legend leaves the chart's bottom corners free, for a button. Given a `choice`, each category is a button.
+ * One of several charts side by side takes the `domain` they share for its numbers' axis, and can leave the `legend` to one said for all.
+ * `ticks` are the only numbers the axis names: the places of a column's choices.
+ */
+export function ChartView({ kind, data, series, text, choice, domain, ticks, legend: withLegend = true, className }: { kind: ChartKind; data: Datum[]; series: Series[]; text: (value: number) => string; choice?: Choice; domain?: readonly [number, number]; ticks?: readonly number[]; legend?: boolean; className?: string }) {
   const t = useMessages(chartMessages)
   const config: ChartConfig = Object.fromEntries(series.map((s, i) => [s.key, { label: s.name, color: chartColour(i) }]))
   const valueOf = (d: Datum, s: Series) => (d[s.key] === null ? "—" : s.text(Number(d[s.key])))
+  // A pivot table: a row for each series, a column for each category, the numbers as the chart would draw them.
+  if (kind === "table")
+    return (
+      <div className={cn("overflow-auto", className)} data-kind={kind}>
+        <table className="w-full border-collapse text-sm">
+          <caption className="sr-only">{t("chartData")}</caption>
+          <thead className="sticky top-0 bg-background">
+            <tr>
+              <td className="border-b" />
+              {data.map((d) => (
+                <th key={d.label} scope="col" className="border-b px-2 py-1.5 text-right font-medium whitespace-nowrap">
+                  {d.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {series.map((s, i) => (
+              <tr key={s.key} className="hover:bg-muted/50">
+                <th scope="row" className="border-b px-2 py-1.5 text-left font-medium whitespace-nowrap">
+                  <span aria-hidden className="mr-1.5 inline-block size-2 rounded-xs" style={{ background: chartColour(i) }} />
+                  {s.name}
+                </th>
+                {data.map((d) => (
+                  <td key={d.label} className="border-b px-2 py-1.5 text-right whitespace-nowrap tabular-nums">
+                    {valueOf(d, s)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
   const pie = kind === "pie"
   const drawn = pie ? slicesOf(data) : data
   const legend = pie ? drawn.map((d) => ({ name: d.label, value: valueOf(d, series[0]!), colour: String(d.fill) })) : series.map((s, i) => ({ name: s.name, value: undefined, colour: chartColour(i) }))
@@ -32,18 +70,20 @@ export function ChartView({ kind, data, series, text, choice, className }: { kin
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <ChartContainer config={config} className="aspect-auto min-h-0 w-full flex-1" data-kind={kind}>
-        {chart({ kind, data: drawn, series, text, said, lying, choose: choice?.choose, marks: choice && <Marks kind={kind} data={drawn} lying={lying} said={said} {...choice} /> })}
+        {chart({ kind, data: drawn, series, text, said, lying, domain, ticks, choose: choice?.choose, marks: choice && <Marks kind={kind} data={drawn} lying={lying} said={said} {...choice} /> })}
       </ChartContainer>
       {/* The table below says it to a screen reader. */}
-      <ul aria-hidden className="flex flex-wrap justify-center gap-x-4 gap-y-1 px-8 text-xs">
-        {legend.map(({ name, value, colour }) => (
-          <li key={name} className="flex min-w-0 items-center gap-1.5">
-            <span className={cn("size-2 shrink-0 rounded-xs", pie && choice?.chosen != null && choice.chosen !== name && "opacity-30")} style={{ background: colour }} />
-            <span className="truncate">{name}</span>
-            <span className="whitespace-nowrap text-muted-foreground tabular-nums empty:hidden">{value}</span>
-          </li>
-        ))}
-      </ul>
+      {withLegend ? (
+        <ul aria-hidden className="flex flex-wrap justify-center gap-x-4 gap-y-1 px-8 text-xs">
+          {legend.map(({ name, value, colour }) => (
+            <li key={name} className="flex min-w-0 items-center gap-1.5">
+              <span className={cn("size-2 shrink-0 rounded-xs", pie && choice?.chosen != null && choice.chosen !== name && "opacity-30")} style={{ background: colour }} />
+              <span className="truncate">{name}</span>
+              <span className="whitespace-nowrap text-muted-foreground tabular-nums empty:hidden">{value}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {/* A table keeps its height whatever its class says: hidden by itself, it would make the page scroll. */}
       <div className="sr-only">
         <table>
@@ -74,6 +114,78 @@ export function ChartView({ kind, data, series, text, choice, className }: { kin
   )
 }
 
+/** A point of a scatter: what it is of, where it stands on each axis, and its colour. */
+export type Dot = { name: string; x: number; y: number; colour: string }
+/** An axis of a scatter: its measure's name, how it writes its numbers, and the `domain` and `ticks` several charts share. */
+export type DotAxis = { name: string; text: (value: number) => string; domain?: readonly [number, number]; ticks?: readonly number[] }
+
+/** Points by two measures, each in its colour. Its legend names the colours, unless one is said for several charts; a table says the points to a screen reader. */
+export function ScatterView({ dots, x, y, legend = true, className }: { dots: readonly Dot[]; x: DotAxis; y: DotAxis; legend?: boolean; className?: string }) {
+  const t = useMessages(chartMessages)
+  const colours = [...new Set(dots.map((dot) => dot.colour))]
+  const axis = (one: DotAxis) => ({ type: "number", tickLine: false, axisLine: false, tickFormatter: one.text, name: one.name, ...(one.domain ? { domain: [...one.domain] } : null), ...(one.ticks ? { ticks: [...one.ticks], interval: 0 } : null) }) as const
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      <ChartContainer config={{}} className="aspect-auto min-h-0 w-full flex-1" data-kind="scatter">
+        <ScatterChart margin={MARGIN}>
+          <CartesianGrid />
+          <XAxis dataKey="x" {...axis(x)} />
+          <YAxis dataKey="y" {...axis(y)} width="auto" />
+          <Tooltip
+            cursor={false}
+            content={({ active, payload }) => {
+              const dot = payload[0]?.payload as Dot | undefined
+              return active && dot ? (
+                <Pointed
+                  name={dot.name}
+                  said={[
+                    { key: "x", name: x.name, value: x.text(dot.x), colour: dot.colour },
+                    { key: "y", name: y.name, value: y.text(dot.y), colour: dot.colour },
+                  ]}
+                />
+              ) : null
+            }}
+          />
+          {colours.map((colour) => (
+            <Scatter key={colour} data={dots.filter((dot) => dot.colour === colour)} fill={colour} isAnimationActive={false} />
+          ))}
+        </ScatterChart>
+      </ChartContainer>
+      {legend && colours.length > 1 ? (
+        <ul aria-hidden className="flex flex-wrap justify-center gap-x-4 gap-y-1 px-8 text-xs">
+          {dots.map((dot) => (
+            <li key={dot.name} className="flex min-w-0 items-center gap-1.5">
+              <span className="size-2 shrink-0 rounded-xs" style={{ background: dot.colour }} />
+              <span className="truncate">{dot.name}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="sr-only">
+        <table>
+          <caption>{t("chartData")}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t("chartCategory")}</th>
+              <th scope="col">{x.name}</th>
+              <th scope="col">{y.name}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dots.map((dot, i) => (
+              <tr key={i}>
+                <th scope="row">{dot.name}</th>
+                <td>{x.text(dot.x)}</td>
+                <td>{y.text(dot.y)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 /** Room for the top label of the value axis: without it, Recharts leaves out the one below. */
 const MARGIN = { top: 12 }
 
@@ -83,7 +195,7 @@ function slicesOf(data: Datum[]) {
   return data.map((d) => ({ ...d, fill: Number(d.s0) > 0 ? sliceColour(drawn++) : "none" }))
 }
 
-function chart({ kind, data, series, text, said, lying, choose, marks }: { kind: ChartKind; data: Datum[]; series: Series[]; text: (value: number) => string; said: Said; lying: boolean; choose?: Choice["choose"]; marks: ReactNode }) {
+function chart({ kind, data, series, text, said, lying, domain, ticks, choose, marks }: { kind: ChartKind; data: Datum[]; series: Series[]; text: (value: number) => string; said: Said; lying: boolean; domain?: readonly [number, number]; ticks?: readonly number[]; choose?: Choice["choose"]; marks: ReactNode }) {
   const tooltip = <Tooltip content={({ active, label, payload }) => (active && payload[0] ? <Pointed name={label} said={said(payload[0].payload as Datum)} /> : null)} />
   // Recharts' own keyboard moves the tooltip, and shows no focus.
   const own = { accessibilityLayer: !marks }
@@ -114,7 +226,7 @@ function chart({ kind, data, series, text, said, lying, choose, marks }: { kind:
   }
   const bars = kind === "bar" || kind === "stacked"
   const few = data.length <= MAX_CATEGORIES
-  const numbers = { type: "number", tickLine: false, axisLine: false, tickFormatter: text } as const
+  const numbers = { type: "number", tickLine: false, axisLine: false, tickFormatter: text, ...(domain ? { domain: [...domain] } : null), ...(ticks ? { ticks: [...ticks], interval: 0 } : null) } as const
   // A bar chart draws lines too, each category in a band of its own; Recharts keeps areas out of it.
   const Chart = kind === "area" ? ComposedChart : BarChart
   return (

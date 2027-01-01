@@ -4,6 +4,7 @@ import { useGrist, useMessages, type GristColumnInfo, type GristRow } from "gris
 
 import type { Field } from "@/components/grist/fields"
 import { formMessages } from "@/components/grist/form-messages"
+import { useEntered } from "@/components/grist/use-entered"
 import type { FormItems } from "@/components/grist/settings"
 
 /**
@@ -65,12 +66,15 @@ export const ReadColumns = createContext<Read | null>(null)
  * The table's columns by id: their types, names and options. Read again when
  * the rows have other columns, or cells of another kind: one was renamed in
  * Grist, or given another type. And when `asked` changes, and after each write:
- * Grist gives a new column its type with its first value.
+ * Grist gives a new column its type with its first value. And when the person
+ * comes back to the widget, without `reading`: a choice may have been added in
+ * Grist meanwhile, which nothing tells a widget.
  */
 export function useTableColumns(listColumns: (tableId: string) => Promise<GristColumnInfo[]>, tableId: string | null | undefined, asked: unknown = 0): TableColumns {
   const version = `${asked} ${columnsIn(useGrist().records)}`
   const g = useMessages(formMessages)
   const writing = useGrist().actionStatus === "running"
+  const entered = useEntered()
   const [read, setRead] = useState(use(ReadColumns))
   useEffect(() => {
     if (!tableId || writing) return
@@ -86,7 +90,7 @@ export function useTableColumns(listColumns: (tableId: string) => Promise<GristC
     return () => {
       live = false
     }
-  }, [listColumns, tableId, version, writing])
+  }, [listColumns, tableId, version, writing, entered])
   const known = read?.tableId === tableId ? read : null
   return { columns: known?.columns ?? NO_COLUMNS, reading: known?.version !== version, error: known?.columns.size === 0 ? g("noColumns") : null }
 }

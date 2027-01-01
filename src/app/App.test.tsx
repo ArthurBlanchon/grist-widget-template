@@ -55,6 +55,23 @@ it("AC-2 changes a row in its form", async () => {
   )
 })
 
+it("AC-3 narrows the rows to those a search and a filter let through", async () => {
+  setup()
+  await screen.findByText("Buy milk")
+  fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
+    target: { value: "MILK" },
+  })
+  expect(screen.getByText("Buy milk")).toBeInTheDocument()
+  expect(screen.queryByText("Paint the hall")).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole("button", { name: "Show all" }))
+  fireEvent.change(screen.getByRole("combobox", { name: "Filter by" }), {
+    target: { value: "Status" },
+  })
+  fireEvent.click(screen.getByRole("button", { name: "Doing" }))
+  expect(screen.getByText("Paint the hall")).toBeInTheDocument()
+  expect(screen.queryByText("Buy milk")).not.toBeInTheDocument()
+})
+
 it(
   "AC-volume renders 5,000 rows within the DOM budget",
   () => expectVolume(<App />, widget, demo),

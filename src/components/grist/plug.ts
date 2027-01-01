@@ -58,7 +58,7 @@ export function plug(state: GristFieldState): Plug {
     },
     get option() {
       const chosen = list(value).map((one) => options.find((option) => option.value === one) ?? { value: one, label: one })
-      return field.kind === "choiceList" ? chosen : (chosen[0] ?? null)
+      return field.kind === "choiceList" || field.kind === "refList" ? chosen : (chosen[0] ?? null)
     },
     options,
   }

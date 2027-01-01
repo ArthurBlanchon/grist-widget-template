@@ -1,4 +1,4 @@
-import { use, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react"
+import { use, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type ComponentType, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 
 import { gristCellText, gristErrorText, GristWriteError, useGrist, useMessages, useWidgetLanguage, type GristCell, type GristColumnInfo } from "grist-widget-sdk"
@@ -13,12 +13,16 @@ import { codeFields, useTableColumns } from "@/components/grist/form-settings"
 import { Frame, type FrameValue } from "@/components/grist/frame-context"
 import { frameMessages } from "@/components/grist/frame-messages"
 import type { Controls, RecordSheet } from "@/components/grist/record-sheet"
+import { useRefShown } from "@/components/grist/ref-shown"
 import { cellOf, columnsAs, holding, madeWith, plain, rowFor, rowsOf, sourceOf, type Held, type Instead, type Row, type Source } from "@/components/grist/rows"
 import type { AnySetting, FormItems, Settings, SettingsValues } from "@/components/grist/settings"
 import { SettingsButton } from "@/components/grist/settings-view"
-import { WidgetNote, WidgetShell } from "@/components/grist/shell"
+import { NewButton, WidgetHeader, WidgetNote, WidgetShell, WidgetSkeleton } from "@/components/grist/shell"
 import { useCurrent } from "@/components/grist/use-current"
+import { FilterBar, SearchAndFilter, useRowFind } from "@/components/grist/find"
+import { findMessages } from "@/components/grist/find-messages"
 import { EMPTY, useRefOptions } from "@/components/grist/use-grist-form"
+import { useTableName } from "@/components/grist/use-table-name"
 import { useTables } from "@/components/grist/use-tables"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -37,6 +41,7 @@ THE HEART GETS
   text(r, "Price"), text(sum, "Price"): as Grist writes it, "$12.50", a reference's name. Show this, not r.Price
   style(r, "Status"), style("Open", "Status"): a choice's colours, for style={}
   columns.get("Status"): label, type, widgetOptions.choices
+  tableName: "Orders", as Grist shows it. Call the rows by it, not by a word of yours
   current: the row selected, or null. select(r), or open(r) for its form too
   add({ Status: "Open" }): a new row, in its form if any; gives it once saved, or null
     add((rows) => !rows.some((o) => o.Product === 3) && { Product: 3 }): only one, though a colleague just made it.
@@ -47,12 +52,17 @@ THE HEART GETS
   say("Ana is now under Bea", { Undo: () => write(…) }): a line at the foot
 FROM "@/components/grist/frame"
   <Count>{rows.length} orders</Count>, <Tools>…</Tools>: in the header, after the title; its buttons, before the settings'
+  <Beside>…</Beside>: right after the title, a button that moves the view: "Today". <Lead>…</Lead>: before the title, one that closes a side
   <Box row={r} column="Price" />: a cell changed in place. readOnly, or ask={(v) => v === "Sent" && "Send it?"}
   <Thumb row={r} column="Photo" className="size-16" />: its first picture, or a place for one
   useTable("Lines"): any table, this one too, with the above, 3 s late at most. rows: null until read, then all, filter or not
   today(), now(): the document's clock
   <NotCounted rows={rows} columns={["Price", "Quantity"]} />: names those a total of Price × Quantity leaves out. short, in a table
+THE SEARCH AND THE FILTERS are the frame's: in the header, a person's own, kept in their browser, on every column of the table. rows is what they let
+  through, all every row, filtering whether they hold any back; the header says "3 of 12". Count and total rows, what is shown
 ON <WidgetFrame>
+  find={false}: no search nor filter, for a heart that isn't a list of rows
+  newRow: the header's button that adds a row, in its form if any: "Add to Orders", by the table's name. newRow="New order": your words
   rowName="Full name", or (r) => …: what the form and the messages call a row, if not its first column
   refuse={(r, to, rows) => to.Boss === r.id && "Nobody is their own boss."}: your rule, for write, <Box> and the form
   controls={{ Score: ({ field, number }) => <Rating value={number ?? 0} onValueChange={field.onChange} /> }}: yours in the
@@ -69,6 +79,7 @@ YOURS TO DO
 
 SETTINGS: what a person would change or keep
   choice({ label: "Group by", of: ["Status", "Client"], default: "Status" }), onOff, number, text, colour
+  refs: shownRefs(): a reference shows what its column shows in Grist; here a person picks another column of its table
 LOOK: the theme's colours (bg-card, var(--chart-1); text-background on red) or style()'s.
   "@/components/ui/…" is shadcn on Base UI: render={<Button />}, not asChild. lucide-react, recharts, date-fns. No other site.
   Another component: `pnpm exec shadcn add <name or address>`, or its published file in src/components/ui/. */
@@ -104,14 +115,21 @@ export type Table = {
 }
 
 export type Heart<S = unknown> = Omit<Table, "rows"> & {
+  /** The rows a person's search and filters let through; every row where they hold none back. */
   rows: readonly Row[]
+  /** Every row of the section, whatever the person's search and filters. */
+  all: readonly Row[]
+  /** The person's search or filters hold rows back: an empty page says that nothing matches, not that there is nothing. */
+  filtering: boolean
   options: SettingsValues<S>
+  /** The section's table by the name Grist shows it under: what to call its rows by, where a word of the widget's own ("tasks") may not be theirs. */
+  tableName: string
   /** The row selected in Grist; null when it goes, until a person selects another. */
   current: Row | null
   /** Selects a row in Grist: the sections that follow this one show it. */
   select: (row: Row) => void
-  /** Selects it too, and opens it in its form. */
-  open: (row: Row) => void
+  /** Selects it too, and opens it in its form. A row the section doesn't show (its link or its filter leaves it out), by its number and what to call it: opened, not selected. */
+  open: (row: Row | { id: number; name: string }) => void
   /** A line at the foot of the page, with what can be done about it, until the next change. */
   say: (text: string, choices?: Readonly<Record<string, () => unknown>>) => void
   /** Nothing can be changed: leave out what would. */
@@ -122,6 +140,18 @@ export type Heart<S = unknown> = Omit<Table, "rows"> & {
 export const Count = ({ children }: { children: ReactNode }) => {
   const { count } = use(Frame)!
   return count && createPortal(children, count)
+}
+
+/** At the very start of the header, before its title: a button that opens or closes a part of the heart. */
+export const Lead = ({ children }: { children: ReactNode }) => {
+  const { lead } = use(Frame)!
+  return lead && createPortal(children, lead)
+}
+
+/** Right after the header's title and count: a button of the heart's that moves its view ("Today"), apart from its tools. */
+export const Beside = ({ children }: { children: ReactNode }) => {
+  const { beside } = use(Frame)!
+  return beside && createPortal(children, beside)
 }
 
 /** Buttons of the heart's own, in the page's header. */
@@ -145,7 +175,14 @@ const NO_ROWS: readonly Row[] = []
 class Ruled extends Error {}
 
 export type WidgetFrameProps<S> = {
+  /** The header's title. Without one, the table's name as Grist shows it, after what the heart counts: "20 Projects". */
   title?: string
+  /** The person's own search and filters, in the header: there unless `false`. */
+  find?: boolean
+  /** The shapes drawn while Grist is read, those of what the heart draws: lines unless said. */
+  skeleton?: ComponentProps<typeof WidgetSkeleton>["shape"]
+  /** The header's button that adds a row, in the form where there is one: "Add to Projects", by the table's own name, or in the words given. */
+  newRow?: boolean | string
   /** Said when there is no row and the heart draws nothing. */
   empty?: string
   settings: Settings<S>
@@ -159,10 +196,11 @@ export type WidgetFrameProps<S> = {
   heart: ComponentType<Heart<S>>
 }
 
-export function WidgetFrame<S>({ title, empty, settings, form: Form, controls = {}, rowName, refuse: rule, heart: Heart }: WidgetFrameProps<S>) {
+export function WidgetFrame<S>({ title, find = true, skeleton, newRow, empty, settings, form: Form, controls = {}, rowName, refuse: rule, heart: Heart }: WidgetFrameProps<S>) {
   const w = useGrist()
   const t = useMessages(frameMessages)
   const g = useMessages(formMessages)
+  const f = useMessages(findMessages)
   // What a component writes with date-fns, a month's name, is in the widget's language.
   setDefaultOptions({ locale: useWidgetLanguage() === "fr" ? fr : undefined })
   const [note, setNote] = useState<Note | null>(null)
@@ -171,6 +209,8 @@ export function WidgetFrame<S>({ title, empty, settings, form: Form, controls = 
   const [opened, setOpened] = useState<{ id: number | "new"; name: string; given?: Readonly<Record<string, GristCell>>; still?: () => Promise<unknown>; done?: (id: number | null) => void } | null>(null)
   const [count, setCount] = useState<HTMLElement | null>(null)
   const [tools, setTools] = useState<HTMLElement | null>(null)
+  const [beside, setBeside] = useState<HTMLElement | null>(null)
+  const [lead, setLead] = useState<HTMLElement | null>(null)
   const [held, setHeld] = useState<readonly Held[]>([])
   const { read, follow, again } = useTables()
 
@@ -188,6 +228,7 @@ export function WidgetFrame<S>({ title, empty, settings, form: Form, controls = 
     return () => page.removeEventListener("pointerenter", enter)
   }, [again])
   const known = useTableColumns(w.listColumns, w.currentTableId, `${opened?.id} ${entered}`)
+  const tableName = useTableName(w.currentTableId, entered)
   // Grist sends the rows of a column just renamed, or just mapped, before the page can read what it is: until then, those of before stay.
   const [sent, setSent] = useState({ records: w.records, mappings: w.mappings })
   const unread = known.reading && Object.keys(w.records?.[0]?.cells ?? {}).some((colId) => !known.columns.has(colId))
@@ -202,15 +243,20 @@ export function WidgetFrame<S>({ title, empty, settings, form: Form, controls = 
   const instead = (w.widgetOptions?.insteadColumns ?? NO_COLUMNS) as Instead
 
   const own = w.currentTableId ?? ""
+  // What the table's references show: their columns' own choice in Grist, or the widget's settings' (ref-shown.ts).
+  const shows = useRefShown(known.columns)
   const [main, whole] = useMemo(() => {
-    const make = (tableId: string, raw: typeof w.records, columns: Source["columns"]) => {
+    const make = (tableId: string, sentRows: typeof w.records, sentColumns: Source["columns"]) => {
       const declared = tableId === own ? sent.mappings : NO_COLUMNS
+      const mine = tableId === own
+      const columns = mine ? new Map([...sentColumns].map(([colId, column]) => [colId, shows.column(column)])) : sentColumns
+      const raw = mine && sentRows ? sentRows.map(shows.row) : sentRows
       const source: Source = { tableId, columns: columnsAs(tableId, columns, instead, declared), declared }
       // One that is declared and not mapped may be optional: read, it is empty.
       return { source, rows: raw && rowsOf(raw, source, held, (name) => Object.hasOwn(declared, name) || miss(tableId, name)) }
     }
     return [make(own, sent.records, known.columns), new Map(Object.entries(read).map(([tableId, { rows, columns }]) => [tableId, make(tableId, rows as typeof w.records, columns)]))] as const
-  }, [read, own, sent, known.columns, instead, held, miss])
+  }, [read, own, sent, known.columns, instead, held, miss, shows])
   /** All the rows of a table, null until they are read. */
   const at = (tableId: string) => whole.get(tableId) ?? { source: { tableId, columns: new Map<string, GristColumnInfo>(), declared: NO_COLUMNS }, rows: null }
   // What a change is written over, whatever was drawn when it began: a column may have been renamed since, or another mapped.
@@ -391,8 +437,10 @@ export function WidgetFrame<S>({ title, empty, settings, form: Form, controls = 
   }
   /** A row just written, as the document has it, whatever the section shows. */
   const written = async (source: Source, id: number) => rowsOf([(await w.fetchRows(source.tableId)).find((one) => one.id === id) ?? { id, cells: {} }], source, [], () => {})[0]!
-  const add = (source: Source, given: Parameters<Table["add"]>[0] = {}) =>
+  const add = ({ ...source }: Source, given: Parameters<Table["add"]>[0] = {}) =>
     change(async () => {
+      // A new row's values may name a column the widget doesn't map, by its own id: one a person picked (column-pick.tsx).
+      if (source.tableId === own) source.columns = new Map([...known.columns, ...source.columns])
       const decide = async () => (typeof given === "function" ? given(rowsOf(await w.fetchRows(source.tableId), source, [], () => {})) : given)
       const checked = (values: Values) => {
         const cells = cellsOf(source, values)
@@ -430,7 +478,12 @@ export function WidgetFrame<S>({ title, empty, settings, form: Form, controls = 
     choose(id)
     void w.setCursorPosition({ rowId: id })
   }
-  const open = (row: Row) => {
+  const open: Heart["open"] = (row) => {
+    if (!("cells" in row)) {
+      setNote(null)
+      if (Form) setOpened(row)
+      return
+    }
     const id = select(row)
     const like = madeWith(row)
     if (id && Form) void Promise.resolve(id).then((id) => setOpened({ id, name: nameOf(row) }), () => {})
@@ -488,7 +541,7 @@ export function WidgetFrame<S>({ title, empty, settings, form: Form, controls = 
   // The lists a Box chooses a reference in: each table is read once for all of them, and again as those the heart follows change: it may have added the row to choose.
   const [lists, setLists] = useState<readonly GristColumnInfo[]>([])
   const refs = useRefOptions(lists, useMemo(() => [entered, read], [entered, read]))
-  const list = useCallback((column: GristColumnInfo) => setLists((all) => (all.some((one) => one.colId === column.colId && one.type === column.type) ? all : [...all, column])), [])
+  const list = useCallback((column: GristColumnInfo) => setLists((all) => (all.some((one) => one.colId === column.colId && one.type === column.type && one.visibleCol === column.visibleCol) ? all : [...all.filter((one) => one.colId !== column.colId), column])), [])
 
   const absent = [...missed].flatMap((key) => {
     const [tableId, name] = [key.slice(0, key.lastIndexOf(".")), key.slice(key.lastIndexOf(".") + 1)]
@@ -505,31 +558,38 @@ export function WidgetFrame<S>({ title, empty, settings, form: Form, controls = 
   // The message lies over the foot of the heart, which keeps the room from then on: as it comes and goes, no row moves from under a click.
   const [roomy, setRoomy] = useState(false)
   if (told && !roomy) setRoomy(true)
+  const mine = tableOf(main)
+  // The person's own search and filters, every widget's: the heart is given the rows they let through.
+  // A widget that maps its columns is sent those alone: the search and the filters take the table's others (who it is assigned to) from the table, read whole.
+  const mapped = Object.keys(sent.mappings).length > 0
+  useEffect(() => (find && mapped && own ? follow(own) : undefined), [find, mapped, own, follow])
+  const allRows = (find && mapped && whole.get(own)?.rows) || null
+  const wholeById = useMemo(() => allRows && new Map(allRows.map((row) => [row.id, row])), [allRows])
+  // What the section sent of a row comes first; one just added isn't in the table read yet.
+  const from = useCallback((row: Row, column: string) => (Object.hasOwn(row.cells, column) ? row : (wholeById?.get(row.id) ?? row)), [wholeById])
+  const { rows: kept, ...found } = useRowFind({ rows, columns: allRows ? whole.get(own)!.source.columns : columns, text: (row, column) => mine.text(from(row, column), column), from })
+  const [through, filtering] = find ? [kept, found.found.filtering] : [rows, false]
   return (
-    <Frame value={{ count, tools, follow, table: (tableId) => tableOf(at(tableId)), own, text, nameOf, put, putOrAsk, say: setNote, ask, refuse, list, refs }}>
+    <Frame value={{ count, tools, beside, lead, follow, table: (tableId) => tableOf(at(tableId)), own, text, nameOf, put, putOrAsk, say: setNote, ask, refuse, list, refs, shows }}>
       <WidgetShell bare className="text-sm" aria-busy={(!w.records || !main.source.columns.size) && !known.error}>
-        <header className="flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2">
-          <div className="mr-auto flex items-baseline gap-2">
-            <h1 className="font-medium max-sm:has-[+p:not(:empty)]:sr-only">{title}</h1>
-            <p ref={setCount} className="text-xs text-muted-foreground empty:hidden" />
-          </div>
-          {/* Together: the settings' button never goes alone on a second line. */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div ref={setTools} className="contents" />
-            {Object.keys(settings.all as object).length || Object.keys(instead).length ? <SettingsButton /> : null}
-          </div>
-        </header>
+        <WidgetHeader title={title ?? tableName} countFirst={title === undefined} countRef={setCount} besideRef={setBeside} leadRef={setLead} count={filtering ? f("shownOf", { shown: through.length, n: rows.length }) : null}>
+          {find ? <SearchAndFilter {...found} /> : null}
+          <div ref={setTools} className="contents" />
+          {newRow && !w.readOnly && w.records && main.source.columns.size ? <NewButton onClick={() => void tableOf(main).add()}>{newRow === true ? t("addTo", { table: tableName }) : newRow}</NewButton> : null}
+          {Object.keys(settings.all as object).length || Object.keys(instead).length ? <SettingsButton /> : null}
+        </WidgetHeader>
+        {find ? <FilterBar {...found} className="flex shrink-0 flex-wrap items-center gap-1.5 border-b px-3 py-2" /> : null}
         {known.error ? (
           <WidgetNote role="alert">{known.error}</WidgetNote>
         ) : !w.records || !main.source.columns.size ? (
-          <WidgetNote>{t("loading")}</WidgetNote>
+          <WidgetSkeleton shape={skeleton} />
         ) : (
           <div className="relative flex min-h-0 flex-1 flex-col">
             {/* A heart that draws nothing without rows leaves the words; one that has its own way to begin, a calendar, takes the room. */}
             <div className={cn("peer relative flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-3 empty:hidden", roomy && "pb-20")} onPointerDownCapture={() => note?.refused && !note.choices && setNote(null)}>
-              <Heart {...tableOf(main)} rows={rows} columns={columns} options={settings.read(w.widgetOptions)} current={rows.find((row) => row.id === current) ?? null} select={select} open={open} say={say} readOnly={w.readOnly} />
+              <Heart {...mine} rows={through} all={rows} filtering={filtering} columns={columns} options={settings.read(w.widgetOptions)} tableName={tableName} current={rows.find((row) => row.id === current) ?? null} select={select} open={open} say={say} readOnly={w.readOnly} />
             </div>
-            {rows.length ? null : <p className="m-auto hidden max-w-sm p-3 text-center text-muted-foreground peer-empty:block">{empty ?? t("empty")}</p>}
+            {through.length ? null : <p className="m-auto hidden max-w-sm p-3 text-center text-muted-foreground peer-empty:block">{filtering ? f("noMatch") : (empty ?? t("empty"))}</p>}
             {told ? (
               <Foot {...told} className="absolute inset-x-0 bottom-0 z-20 bg-background" choices={told.choices?.map(({ label, go }) => ({ label, go: (byKey) => (setNote(null), go(byKey)) }))}>
                 <Button variant="ghost" size="icon-sm" aria-label={t("close")} onClick={() => setNote(null)}>

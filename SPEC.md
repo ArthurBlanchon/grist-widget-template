@@ -29,6 +29,10 @@ widget has no form, or no attachments.
 - **AC-1** Given a table, each row is shown with its first columns.
 - **AC-2** Given a click on a row, its form opens, and Save writes in Grist
   what was changed.
+- **AC-3** Given a search, only the rows that hold the text in any column are
+  shown, whatever its case and accents; given a Choice or Choice List column,
+  "Filter by" offers its values. Both are the person's own, kept in their
+  browser, never in the widget's options.
 
 ## Standard criteria
 

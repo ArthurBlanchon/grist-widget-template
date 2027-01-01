@@ -37,7 +37,7 @@ export function GristField({ form, column, children }: { form: GristForm; column
     onChange: state.onChange,
     id,
     options: state.options,
-    labels: { none: t("none"), readOnly: t("readOnlyField") },
+    labels: { none: t("none"), readOnly: t("readOnlyField"), add: t("addRef"), remove: (name: string) => t("removeRef", { name }) },
     disabled: state.disabled || is === "readOnly",
     invalid: Boolean(issue ?? conflict),
     describedBy: noteId,
@@ -105,12 +105,13 @@ const inSight = (choice: HTMLElement | null) => {
 /** One of the two values to choose from, in words: a reference by its row's name, files by theirs. */
 function Value({ name, cell, state: { field, options } }: { name: "mine" | "theirs"; cell: GristCell; state: GristFieldState }) {
   const t = useMessages(formMessages)
-  const fileName = useFileNames(cell.kind === "refs" ? cell.value : [])
+  const rows = field.kind === "refList"
+  const fileName = useFileNames(cell.kind === "refs" && !rows ? cell.value : [])
   const text =
     cell.kind === "bool"
       ? t(cell.value ? "yes" : "no")
       : cell.kind === "refs"
-        ? cell.value.map(fileName).join(", ")
+        ? cell.value.map((id) => (rows ? (options?.find((row) => row.id === id)?.label ?? `#${id}`) : fileName(id))).join(", ")
         : ((cell.kind === "ref" && options?.find((row) => row.id === cell.value)?.label) || gristCellText(cell, field))
   return <p>{t(name, { value: text || t("none") })}</p>
 }

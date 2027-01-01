@@ -1,12 +1,11 @@
 import { useState } from "react"
 
 import { defineGristWidget, useMessages } from "grist-widget-sdk"
-import { PlusIcon } from "lucide-react"
 
-import { Tools, WidgetFrame, type Heart } from "@/components/grist/frame"
+import { WidgetFrame, type Heart } from "@/components/grist/frame"
 import { frameMessages } from "@/components/grist/frame-messages"
 import { RecordSheet } from "@/components/grist/record-sheet"
-import { defineSettings, formFields, onOff } from "@/components/grist/settings"
+import { defineSettings, formFields, onOff, shownRefs } from "@/components/grist/settings"
 import { settingsView } from "@/components/grist/settings-view"
 import { Button } from "@/components/ui/button"
 
@@ -18,6 +17,7 @@ export const widget = defineGristWidget({
 })
 export const settings = defineSettings({
   compact: onOff({ label: "Compact rows", default: false }),
+  refs: shownRefs(),
   form: formFields(),
 })
 export const Settings = settingsView(settings)
@@ -26,6 +26,7 @@ export default function App() {
   return (
     <WidgetFrame
       title={widget.metadata.title}
+      newRow
       settings={settings}
       form={RecordSheet}
       heart={List}
@@ -33,7 +34,7 @@ export default function App() {
   )
 }
 
-/** The heart: here a list, on any table. Write yours in its place; what it is given is written in src/components/grist/frame.tsx. */
+/** The heart: here a list, on any table. Its rows are those the header's search and filters let through. Write yours in its place; what it is given is written in src/components/grist/frame.tsx. */
 function List({
   rows,
   columns,
@@ -42,21 +43,12 @@ function List({
   options,
   current,
   open,
-  add,
-  readOnly,
 }: Heart<typeof settings.all>) {
   const t = useMessages(frameMessages)
   const [shown, setShown] = useState(100)
   const [name = "", ...others] = columns.keys()
   return (
     <>
-      <Tools>
-        {readOnly ? null : (
-          <Button size="sm" onClick={() => add()}>
-            <PlusIcon /> {t("add")}
-          </Button>
-        )}
-      </Tools>
       {rows.slice(0, shown).map((row) => (
         <button
           key={row.id}

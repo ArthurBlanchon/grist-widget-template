@@ -1,7 +1,7 @@
 import type { GristColumnInfo, GristInputIssue } from "grist-widget-sdk"
 
 /** How a column is edited in the form. */
-export type FieldKind = "text" | "longText" | "number" | "int" | "bool" | "date" | "datetime" | "choice" | "choiceList" | "ref" | "files" | "readonly"
+export type FieldKind = "text" | "longText" | "number" | "int" | "bool" | "date" | "datetime" | "choice" | "choiceList" | "ref" | "refList" | "files" | "readonly"
 
 export type Field = {
   colId: string
@@ -18,7 +18,7 @@ export type Field = {
   timeZone: string
 }
 
-/** What a field holds while it is edited: text for boxes and lists, a flag, the chosen choices, or the files' ids. */
+/** What a field holds while it is edited: text for boxes and lists, a flag, the chosen choices, or the ids of the rows or files. */
 export type FormValue = string | boolean | string[]
 
 /** What a field holds while its date box is half filled, or says a day that doesn't exist (02/31): no date, and not an empty cell. */
@@ -35,6 +35,7 @@ const EDITABLE: Record<string, FieldKind> = {
   Choice: "choice",
   ChoiceList: "choiceList",
   Ref: "ref",
+  RefList: "refList",
   Attachments: "files",
 }
 
@@ -62,5 +63,8 @@ export function fieldOf(col: GristColumnInfo): Field {
 
 /** Why a value can't be written: a key of the form's messages. */
 export type InputError = Exclude<GristInputIssue, "notBool" | "unsupported">
+
+/** A Reference or a Reference List: its control lists the rows of the table it points to. */
+export const pointsToRows = (field: Pick<Field, "kind"> | undefined) => field?.kind === "ref" || field?.kind === "refList"
 
 export const sameValue = (a: FormValue, b: FormValue) => JSON.stringify(a) === JSON.stringify(b)
