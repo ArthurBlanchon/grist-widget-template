@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 import { CellView } from "@/components/grist/cell"
 import { FieldControl } from "@/components/grist/field"
-import { fieldOf, sameValue, type FormValue } from "@/components/grist/fields"
+import { fieldOf, pointsToRows, sameValue, type FormValue } from "@/components/grist/fields"
 import { fieldRules, readFormFields } from "@/components/grist/form-settings"
 import { formMessages } from "@/components/grist/form-messages"
 import { Frame } from "@/components/grist/frame-context"
@@ -66,7 +66,7 @@ function CellBox({ row, column: name, readOnly: locked, ask, className }: BoxPro
   const sending = useRef<Promise<void>>(Promise.resolve())
   const byKey = useRef(false)
   const { list } = frame
-  const lists = editable && field.kind === "ref" ? column : undefined
+  const lists = editable && pointsToRows(field) ? column : undefined
   useEffect(() => lists && list(lists), [list, lists])
 
   /** The cell as its box shows it: a number as its column writes it, which is read back as the same. */
@@ -163,8 +163,8 @@ function CellBox({ row, column: name, readOnly: locked, ask, className }: BoxPro
         value={draft?.value ?? shown(cell)}
         id={id}
         labelledBy={`${id}-label`}
-        options={field.kind === "ref" ? withOwn(frame.refs[refKey(field)]?.rows, cell, field) : undefined}
-        labels={{ none: t("none"), readOnly: t("readOnlyField") }}
+        options={pointsToRows(field) ? withOwn(frame.refs[refKey(field)]?.rows, cell, field) : undefined}
+        labels={{ none: t("none"), readOnly: t("readOnlyField"), add: t("addRef"), remove: (name: string) => t("removeRef", { name }) }}
         invalid={Boolean(draft?.wrong)}
         onChange={(value) => {
           // Someone else's value still waits for a choice; the heart's question is asked again of what is there now.

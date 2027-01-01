@@ -24,6 +24,10 @@ around **its heart: the part you write**.
 - **Change `src/app/` (the heart, its settings) and the colours in `src/index.css`; leave
   `src/components/grist/`, `src/components/ui/` and `src/lib/grist/` as they came,** so that
   a refresh loses nothing: a component to change is copied into `src/app/` first.
+- **While Grist is read, the frame shows its header and a skeleton, then the heart, once.**
+  A heart that reads more itself (another table, a file) returns `<WidgetSkeleton />`
+  (`src/components/grist/shell.tsx`) until it has all it draws with: never "Loading…" in
+  words, nor a first draft that changes when the rest comes.
 - **When a Grist component is missing,** or has a fault: build what the widget needs in
   `src/app/`, on the others, and open an issue titled `Component: <what it is>`, saying what
   was missing and what you built, with no data from a document

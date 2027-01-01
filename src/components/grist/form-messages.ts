@@ -25,6 +25,8 @@ export const formMessages = defineMessages({
     delete: "Delete",
     keep: "Keep it",
     openLink: "Open the link",
+    addRef: "Add…",
+    removeRef: "Remove {name}",
     noColumns: "No column of this table could be read. Reload the page to try again.",
   },
   fr: {
@@ -49,6 +51,8 @@ export const formMessages = defineMessages({
     delete: "Supprimer",
     keep: "La garder",
     openLink: "Ouvrir le lien",
+    addRef: "Ajouter…",
+    removeRef: "Retirer {name}",
     noColumns: "Aucune colonne de cette table n'a pu être lue. Rechargez la page pour réessayer.",
   },
 })

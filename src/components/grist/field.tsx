@@ -1,5 +1,7 @@
 import { useRef, type ReactNode, type SyntheticEvent } from "react"
 
+import { CheckIcon, XIcon } from "lucide-react"
+
 import { UNFINISHED, type Field, type FieldKind, type FormValue } from "@/components/grist/fields"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,8 +20,8 @@ export type FieldControlProps = {
   id: string
   /** Ref: the rows it can point to. */
   options?: readonly RefOption[]
-  /** "None" in a list, and the hint on a field that can't be edited. */
-  labels: { none: string; readOnly: string }
+  /** "None" in a list, the hint on a field that can't be edited, and a list of references' "Add…" and "Remove {name}". */
+  labels: { none: string; readOnly: string; add?: string; remove?: (name: string) => string }
   /** Shown but not edited: a document open read-only. */
   disabled?: boolean
   /** The value can't be written as it is; `describedBy` is the id of the text that says why. */
@@ -127,7 +129,7 @@ export function ChoiceField(props: FieldControlProps) {
   )
 }
 
-/** ChoiceList: a button to press per choice, the cell's own values included. */
+/** ChoiceList: a button to press per choice, the cell's own values included. One that is chosen is filled and ticked, the others only outlined. */
 export function ChoiceListField({ field, value, onChange, disabled, labelledBy, invalid, describedBy }: FieldControlProps) {
   const chosen = Array.isArray(value) ? value : []
   const choices = [...field.choices, ...chosen.filter((choice) => !field.choices.includes(choice))]
@@ -140,11 +142,13 @@ export function ChoiceListField({ field, value, onChange, disabled, labelledBy, 
             key={choice}
             type="button"
             size="sm"
-            variant={on ? "secondary" : "outline"}
+            variant={on ? "default" : "outline"}
+            className={on ? undefined : "text-muted-foreground"}
             aria-pressed={on}
             disabled={disabled}
             onClick={() => onChange(on ? chosen.filter((other) => other !== choice) : [...chosen, choice])}
           >
+            {on ? <CheckIcon data-icon="inline-start" aria-hidden /> : null}
             {choice}
           </Button>
         )
@@ -169,7 +173,46 @@ export function RefField(props: FieldControlProps) {
   )
 }
 
-/** A cell that can't be edited (a formula, a list of references, attachments): its text, as its column shows it. */
+/**
+ * RefList: the rows the cell points to, each with a button that takes it out, then a list of the other rows of
+ * the table to add one from. The list has the field's id: its label names it.
+ */
+export function RefListField(props: FieldControlProps) {
+  const { value, onChange, disabled, labels } = props
+  const chosen = Array.isArray(value) ? value : []
+  const rows = props.options ?? []
+  const nameOf = (id: string) => rows.find((row) => String(row.id) === id)?.label ?? `#${id}`
+  const others = rows.filter((row) => !chosen.includes(String(row.id)))
+  return (
+    <div className="flex flex-col gap-1">
+      {chosen.length ? (
+        <ul className="flex flex-wrap gap-1">
+          {chosen.map((id) => (
+            <li key={id} className="flex max-w-full items-center gap-0.5 rounded-md bg-secondary py-0.5 pr-0.5 pl-2 text-[0.8rem] text-secondary-foreground">
+              <span className="truncate">{nameOf(id)}</span>
+              {disabled ? null : (
+                <Button type="button" size="icon-xs" variant="ghost" aria-label={labels.remove?.(nameOf(id))} onClick={() => onChange(chosen.filter((other) => other !== id))}>
+                  <XIcon aria-hidden />
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {/* It holds nothing itself: choosing a row adds it, and the list is ready for another. */}
+      <NativeSelect {...common(props)} value="" disabled={disabled || props.options === undefined} onChange={(e) => e.target.value && onChange([...chosen, e.target.value])}>
+        <NativeSelectOption value="">{labels.add ?? labels.none}</NativeSelectOption>
+        {others.map((row) => (
+          <NativeSelectOption key={row.id} value={String(row.id)}>
+            {row.label}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </div>
+  )
+}
+
+/** A cell that can't be edited (a formula, attachments where files aren't handled): its text, as its column shows it. */
 export function ReadOnlyField({ id, value, labels }: FieldControlProps) {
   const Box = LINES.test(text(value)) ? Textarea : Input
   return <Box id={id} readOnly value={text(value)} title={labels.readOnly} className="bg-muted" />
@@ -191,6 +234,7 @@ const CONTROLS: Record<Exclude<FieldKind, "files">, (props: FieldControlProps) =
   choice: ChoiceField,
   choiceList: ChoiceListField,
   ref: RefField,
+  refList: RefListField,
   readonly: ReadOnlyField,
 }
 
